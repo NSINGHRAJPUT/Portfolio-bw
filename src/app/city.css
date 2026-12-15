@@ -1035,3 +1035,43 @@
   }
 }
 
+@media (max-width: 1120px) {
+  .metropolis .lineCity button[aria-pressed="false"] b {
+    display: none;
+  }
+}
+
+@media (min-width: 840px) {
+  .metropolis .transit > span {
+    visibility: hidden;
+    display: flex;
+  }
+  .metropolis .lineCity button[aria-pressed="false"] b {
+    display: inline;
+  }
+  .metropolis .lineCity button {
+    padding-inline: 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .metropolis .lineCity {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 840px) and (max-width: 1020px) {
+  .metropolis .lineCity button[aria-pressed="false"] svg {
+    display: none;
+  }
+}
+@media (min-width: 360px) and (max-width: 759px) {
+  .metropolis .cityStage[data-stop="0"] .lineCity button b {
+    display: inline;
+    font-size: clamp(10px, 2.65vw, 13px);
+  }
+  .metropolis .cityStage[data-stop="0"] .lineCity button {
+    padding-inline: 1.1vw;
+  }
+  .metropolis .cityStage[data-stop="0"] .lineCity button svg {
+    display: none;
+  }
+}

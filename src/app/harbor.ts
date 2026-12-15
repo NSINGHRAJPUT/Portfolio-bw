@@ -18,6 +18,15 @@ const cream = 0xfff1ca,
   ink = 0x23233c;
 const tau = Math.PI * 2,
   V = T.Vector3;
+
+export const wards = [
+  [-5.1, 1.18, -3.4],
+  [8.4, 4.91, -10.5],
+  [-10.5, 1.16, -19],
+  [6.8, 1.15, -27.5],
+  [-12, 4.16, -36],
+  [11, 3.78, -46],
+];
 export function district(id: number, onTexture: () => void) {
   const group = new T.Group(),
     parts: T.BufferGeometry[] = [],
@@ -81,16 +90,19 @@ export function district(id: number, onTexture: () => void) {
     const geo = mergeGeometries(parts);
     geo.computeVertexNormals();
     parts.splice(0).forEach((p) => p.dispose());
-    parent.add(
-      new T.Mesh(
-        geo,
-        new T.MeshStandardMaterial({
-          flatShading: true,
-          vertexColors: true,
-          roughness: 0.87,
-        }),
-      ),
+    geo.computeBoundingSphere();
+    const center = geo.boundingSphere!.center.clone();
+    geo.translate(-center.x, -center.y, -center.z);
+    const piece = new T.Mesh(
+      geo,
+      new T.MeshStandardMaterial({
+        flatShading: true,
+        vertexColors: true,
+        roughness: 0.87,
+      }),
     );
+    piece.position.copy(center);
+    parent.add(piece);
   }
   function moving(build: () => void, animate: (o: T.Group, t: number) => void) {
     flush();
@@ -295,9 +307,6 @@ export function district(id: number, onTexture: () => void) {
         );
       for (let j = 0; j < 4; j++)
         box(a * 3.66, 0.16, 8 + j, 0.26, 2, 0.26, wood);
-      box(a * 2.23, 1.13, 1.88, 0.81, 0.17, 4.84, wood);
-      for (let i = 0; i < 16; i++)
-        box(a * 2.23, 1.23, -0.36 + i * 0.3, 0.84, 0.05, 0.28, cream);
     }
     box(0, 1.14, 4.13, 8.9, 0.18, 0.87, wood);
     for (let j = -17; j <= 17; j++)
@@ -331,126 +340,126 @@ export function district(id: number, onTexture: () => void) {
     flush(marshal);
     marshal.position.set(1.33, 1.28, 3.82);
 
-    // The waterfront, two avenues and raised tram line.
-    cyl(0, -0.94, 0, 8.24, 7.84, 0.42, 0x12818c, 48);
-    cyl(0, -0.63, 0, 8.25, 8.25, 0.28, 0x41c9cb, 48);
-    for (let i = 0; i < 95; i++) {
-      const a = rand() * tau,
-        r = 6.3 + rand() * 1.68;
-      box(
-        Math.sin(a) * r,
-        -0.48,
-        Math.cos(a) * r,
-        0.08 + rand() * 0.42,
-        0.022,
-        0.048,
-        i % 3 ? 0x95ece0 : white,
-      );
-    }
-    cyl(0, -0.28, -0.32, 6.95, 7.05, 0.48, 0xc88458, 12);
-    cyl(0, -0.05, -0.32, 6.99, 6.99, 0.16, 0xffd494, 12);
-    box(0, 0.06, -0.3, 12.69, 0.07, 1.19, blue);
-    for (let i = -12; i < 13; i++)
-      box(i * 0.51, 0.105, -0.31, 0.26, 0.02, 0.042, cream);
-    for (const sign of [-1, 1]) {
-      const x = sign * 2.28;
-      box(x, 0.061, -0.2, 1.15, 0.078, 10.98, blue);
-      for (let k = -10; k < 10; k++)
-        box(x, 0.115, k * 0.53, 0.04, 0.02, 0.22, cream);
-      for (let k = -2; k <= 2; k++)
-        box(x + k * 0.194, 0.125, 0.48, 0.106, 0.02, 0.32, white);
-    }
-    for (let k = 0; k < 6; k++) {
-      const x = (k - 2.5) * 1.11;
-      tower(
-        x,
-        -4.95,
-        0.96,
-        1.24,
-        1.78 + rand() * 2.14,
-        [mint, white, 0xf6965b, 0x69b5c0][k % 4],
-      );
-    }
-    tower(0, -2.53, 2.86, 2.31, 4.55, 0x309599);
-    box(0, 3.79, -1.29, 3.53, 1.13, 0.21, dark);
-    sign("NSRGFX", 0, 3.81, -1.172, 3.4, 1.01, "#133447", "#fff4c8");
-    for (let k = 0; k < 7; k++)
-      box(-1.18 + k * 0.39, 2.02, -1.29, 0.086, 2.07, 0.16, cream);
-    tower(4.19, -3.14, 2.2, 2.51, 3.24, 0xffac5e);
-    for (let i = 0; i < 3; i++) tree(3.24 + i * 0.81, -1.47, 1.23);
-    // Terminal and control tower.
-    box(-4.29, 0.6, -2.63, 2.89, 1.2, 2.1, white);
-    box(-4.29, 0.76, -1.55, 2.7, 0.54, 0.1, glass);
-    box(-4.29, 1.23, -2.42, 3.1, 0.19, 2.33, red);
-    cyl(-4.63, 1.78, -3.05, 0.29, 0.4, 2.7, cream);
-    cyl(-4.63, 2.93, -3.05, 0.78, 0.61, 0.51, blue);
-    cyl(-4.63, 3.25, -3.05, 0.79, 0.79, 0.14, red);
-
-    // Open-sided buildings share the same street and plaza.
-    for (const [x, facade, name] of [
-      [-4.13, red, "STUDIO"],
-      [0, gold, "CINEMA"],
-      [4.17, sea, "LIBRARY"],
-    ] as const) {
-      box(x, 0.49, 1.97, 3.09, 0.9, 2.59, cream);
-      box(x, 0.51, 3.29, 2.85, 0.73, 0.07, glass);
-      for (const j of [-2, -1, 1, 2])
-        box(x + j * 0.55, 0.5, 3.34, 0.078, 0.84, 0.08, white);
-      box(x, 1, 1.97, 3.38, 0.17, 2.92, facade);
-      sign(name, x, 0.83, 3.46, 1.79, 0.415, "#133447", "#fff4c8");
-      for (let k = 0; k < 3; k++)
-        box(x, 0.078 + k * 0.081, 3.74 - k * 0.15, 1.48, 0.11, 0.38, white);
-    }
-    sign("AIRPORT", -4.23, 0.84, -1.47, 2.15, 0.47, "#14394c", "#fff6c5");
-    for (let j = 0; j < 11; j++) {
-      const angle = j * 0.259 - 1.31;
-      const x = Math.sin(angle) * 13,
-        z = -Math.cos(angle) * 12 - 2;
-      cyl(x, -1.78, z, 2.39, 1.76, 1.65, 0x77ab9c, 8);
-      for (let k = -1; k <= 1; k++) {
-        const height = 1.5 + rand() * 4.36;
-        box(
-          x + k * 1.05,
-          height / 2 - 0.98,
-          z,
-          1.01,
-          height,
-          1.4,
-          [0x8dbeb9, 0xd6cbad, 0x689fb2][k + 1],
-        );
-        for (let floor = 0; floor < height - 0.4; floor += 0.77)
-          box(x + k * 1.05, floor - 0.58, z + 0.71, 0.76, 0.28, 0.04, 0x467990);
-      }
-    }
+    // The central promenade spans six separate waterfront districts.
+    const colors = [red, sea, gold, 0x5f9a78, 0xd86543, 0x8567aa];
+    const names = ["STUDIO", "LAB", "CINEMA", "LIBRARY", "AIRPORT", "ROOFTOP"];
+    box(0, -0.35, 2, 13, 0.8, 9, 0xe7b57b);
+    box(0, 0.065, -0.31, 12.7, 0.1, 1.3, blue);
+    for (let k = -10; k <= 10; k++)
+      box(k * 0.59, 0.124, -0.31, 0.3, 0.02, 0.045, cream);
     for (const side of [-1, 1]) {
-      box(side * 9.2, -0.02, -0.3, 5.9, 0.14, 1.22, blue);
-      for (let k = 0; k < 6; k++)
-        box(side * (6.6 + k), -0.71, -0.3, 0.21, 1.37, 0.85, cream);
-      for (const edge of [-0.86, 0.26]) {
-        box(side * 9.2, 0.15, edge, 5.9, 0.12, 0.1, red);
-        for (const k of [7.6, 10.8])
-          box(side * k, 0.86, edge, 0.15, 1.83, 0.16, red);
-        for (let k = 0; k < 16; k++) {
-          const u = k / 15;
-          box(
-            side * (7.6 + 3.2 * u),
-            0.84 - 0.46 * Math.sin(Math.PI * u),
-            edge,
-            0.025,
-            1.42 - 0.92 * Math.sin(Math.PI * u),
-            0.02,
-            red,
-          );
-        }
-      }
+      tower(
+        side * 6.8,
+        1.72,
+        1.93,
+        1.72,
+        side === 1 ? 2.78 : 1.57,
+        side === 1 ? 0xec8259 : sea,
+      );
+      for (let k = 0; k < 3; k++)
+        tree(side * (2.2 + k * 0.87), 2.83, 1.68 + rand());
+      box(side * 2.84, 1.84, 3.61, 0.105, 1.22, 0.1, dark);
+      sign(
+        side === 1 ? "LAB  >" : "<  STUDIO",
+        side * 2.84,
+        2.38,
+        3.68,
+        1.57,
+        0.43,
+        "#163549",
+        "#fff1cb",
+      );
     }
-    cyl(0, -1.07, 0, 17.3, 17, 0.13, 0x39b9bf, 52);
+    for (let j = 0; j < 10; j++) {
+      const z = 2 - j * 6;
+      box(0, -0.68, z, 100, 0.2, 6.02, 0x39b9bf);
+      box(0, 1.13, z, 2.44, 0.24, 6.01, wood);
+      box(0, 1.26, z, 2.37, 0.065, 6.01, 0xfcd599);
+      for (let k = 0; k < 10; k++)
+        box(0, 1.298, z - 2.75 + k * 0.6, 2.36, 0.012, 0.026, 0xcf9767);
+      for (const a of [-1, 1]) {
+        box(a * 1.05, 0.3, z, 0.23, 1.8, 0.35, dark);
+        box(a * 1.11, 1.32, z, 0.12, 0.1, 6, cream);
+        const x = a * (j === 0 ? 12 : 18 + rand() * 5);
+        cyl(x, -0.39, z, 4.52, 4.13, 0.75, 0x78a592, 8);
+        for (let k = -1; k <= 1; k++) {
+          const h = 2 + rand() * 8;
+          box(
+            x + k * 1.78,
+            h / 2,
+            z,
+            1.68,
+            h,
+            2,
+            [0x84abb5, 0xf9c494, 0x7dc0ba][k + 1],
+          );
+          for (let y = 0.45; y < h; y += 0.77)
+            box(x + k * 1.78, y, z, 1.72, 0.23, 2.035, glass);
+          box(x + k * 1.78, h, z, 1.8, 0.17, 2.12, white);
+        }
+        for (let i = 0; i < 8; i++)
+          box(
+            a * (1.5 + rand() * 11),
+            -0.569,
+            z - 3 + rand() * 6,
+            0.23 + rand() * 0.68,
+            0.015,
+            0.064,
+            0x8de7df,
+          );
+      }
+      flush();
+    }
+    wards.forEach(([x, y, z], i) => {
+      const a = Math.sign(x),
+        color = colors[i],
+        street = z + 2.38;
+      cyl(x, -0.34, z, 4.05, 3.85, 0.67, 0xb9865a, 10);
+      cyl(x, 0.02, z, 4.07, 4.05, 0.1, 0x91c998, 10);
+      box(x, y / 2 - 0.08, z, 3.34, y - 0.16, 2.85, color);
+      box(x, y - 0.1, z, 3.76, 0.18, 3.28, cream);
+      for (let k = 0.39; k < y - 0.25; k += 0.68)
+        box(x, k, z, 3.39, 0.33, 2.91, glass);
+      sign(names[i], x, y - 0.45, z + 1.49, 2.51, 0.55, "#133447", "#fff4c8");
+      box(x, 1.12, z + 1.85, 3.76, 0.29, 2.35, cream);
+      box(x / 2, 1.16, street, Math.abs(x), 0.245, 1.39, color);
+      box(x / 2, 1.29, street, Math.abs(x), 0.04, 1.31, 0xffe4b4);
+      for (let k = 1.6; k < Math.abs(x) - 1; k += 1.25) {
+        box(a * k, 0.38, street, 0.16, 1.63, 0.68, dark);
+        box(a * k, 1.55, street - 0.61, 0.084, 0.6, 0.084, dark);
+        ball(a * k, 1.89, street - 0.61, 0.105, 0.12, 0.105, gold);
+      }
+      box(a * 1.45, 1.95, street - 0.84, 0.085, 1.43, 0.085, dark);
+      sign(
+        names[i],
+        a * 1.45,
+        2.62,
+        street - 0.77,
+        1.47,
+        0.39,
+        "#123744",
+        "#fff3c6",
+      );
+      for (let k = -1; k <= 1; k++)
+        tree(x + a * 2.65, z + k * 1.45, 1.65 + rand() * 1.3, 0.07);
+      tower(x - a * 0.64, z - 2.36, 1.83, 1.28, 1.9 + rand() * 1.3, color);
+      const opposite = -a * (8.75 + i * 1.1);
+      cyl(opposite, -0.34, z + 0.88, 2.47, 2.18, 0.72, 0x8fb692, 9);
+      tower(
+        opposite,
+        z + 0.87,
+        2.22,
+        2.43,
+        2.4 + rand() * 3.8,
+        i % 2 ? sea : 0xf6bd73,
+      );
+      tree(opposite - a * 1.22, z + 2.14, 1.77);
+      flush();
+    });
+    for (let i = -4; i <= 4; i++)
+      tower(i * 2.55, -51, 2.3, 2, 2 + rand() * 5, 0x72aaba);
+    box(0, -0.3, -51, 25, 0.67, 3, 0xa1baa4);
     flush();
-    for (const k of [-1, 1])
-      for (let i = 0; i < 6; i++)
-        tree(k * (3 + i * 0.54), i % 2 ? 3.61 : 3.87, 0.73 + rand() * 0.7);
-    for (let i = 0; i < 9; i++)
-      tree((i - 4) * 0.72, 4.73 + rand() * 0.48, 0.72 + rand() * 0.64);
     for (const z of [5.71, 6.19]) box(0, 0.24, z, 12.9, 0.14, 0.107, dark);
     for (let i = -16; i <= 16; i++)
       box(i * 0.39, 0.16, 5.95, 0.19, 0.13, 0.87, wood);
@@ -493,9 +502,9 @@ export function district(id: number, onTexture: () => void) {
     moving(plane, (o, t) => {
       const a = t * 0.31 - 1.32;
       o.position.set(
-        6.56 * Math.sin(a),
+        10.56 * Math.sin(a),
         5.45 + 0.56 * Math.cos(a * 2),
-        5.81 * Math.cos(a),
+        21.81 * Math.cos(a) - 19,
       );
       o.rotation.set(-0.22, a, 0, "YXZ");
     });
@@ -517,9 +526,9 @@ export function district(id: number, onTexture: () => void) {
         (o, t) => {
           const a = k * (1.31 + 0.22 * Math.sin(0.27 * t));
           o.position.set(
-            Math.sin(a) * 7.58,
+            k * (3.2 + Math.sin(a) * 0.4),
             -0.45 + 0.04 * Math.sin(t * 2 + k),
-            Math.cos(a) * 7.58,
+            -19 + 17 * Math.cos(t * 0.17 + k),
           );
           o.rotation.z = 0.08 * Math.cos(2 * t);
         },
@@ -559,10 +568,6 @@ export function district(id: number, onTexture: () => void) {
         },
       );
     flush();
-    for (let i = -2; i <= 2; i++)
-      for (let k = 0; k < 5; k++)
-        if ((i + k) % 3)
-          box(i * 0.58, 0.76 + k * 0.508, -1.337, 0.32, 0.19, 0.04, 0xffcf68);
     for (let k = -5; k <= 5; k++)
       ball(k * 1.04, 0.35, 5.57, 0.069, 0.083, 0.072, 0xffc144);
     flush(lights);
@@ -789,4 +794,3 @@ export function district(id: number, onTexture: () => void) {
     },
   };
 }
-

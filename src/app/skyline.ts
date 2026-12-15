@@ -1,5 +1,5 @@
 import * as T from "three";
-import { district } from "./harbor";
+import { district, wards } from "./harbor";
 import { traveler } from "./resume/trek";
 export type Tour = {
   entered: boolean;
@@ -32,7 +32,7 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
   scene.fog = fog;
   // x, floor, z, scale, camera target above floor, heading, elevation, distance
   const sites = [
-    [0, 0, 0, 1, 1.85, 0.24, 0.62, 16.8],
+    [0, 0, 2.5, 1, 2.03, 0.05, 0.31, 9.4],
     [-4.13, 1.18, 1.97, 0.4, 0.69, 0.39, 0.39, 6.45],
     [0, 4.91, -2.53, 0.356, 0.65, 0.55, 0.42, 6.55],
     [0, 1.16, 1.97, 0.354, 0.82, -0.23, 0.38, 6.8],
@@ -40,9 +40,10 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     [-4.2, 4.16, -2.69, 0.53, 0.26, 0.38, 0.43, 7.56],
     [4.19, 3.78, -3.14, 0.36, 0.49, -0.48, 0.34, 7.46],
   ];
+  wards.forEach((point, i) => sites[i + 1].splice(0, 3, ...point));
   const districts = sites.map(([x, y, z, scale], i) => {
     const area = district(i, wake);
-    area.group.position.set(x, y, z);
+    area.group.position.set(x, y, i ? z : 0);
     area.group.scale.setScalar(scale);
     scene.add(area.group);
     return area;
@@ -150,23 +151,27 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       const add = (v: T.Vector3) => {
         if (path[path.length - 1].distanceTo(v) > 0.09) path.push(v);
       };
-      const lane = (x: number) => (x < -0.1 ? -2.23 : 2.23);
+
+      const previous = wards.find(
+        ([x, , z]) =>
+          Math.abs(x - launch.x) < 2.2 && Math.abs(z - launch.z) < 2.28,
+      );
       if (entering) add(new V(0, 1.36, 7.72));
-      else if (launch.z < 0.6) add(new V(lane(launch.x), 1.28, -0.22));
-      if (launch.z < 4)
-        add(new V(launch.z < 0.6 ? lane(launch.x) : launch.x, 1.28, 4.32));
-      hasCross = active !== 0;
+      if (previous) add(new V(launch.x, 1.32, previous[2] + 2.38));
       const finish = landing(active);
-      if (hasCross || launch.z < 4.1) add(new V(0, 1.29, 4.32));
+      hasCross = !!active && launch.z > 4.4;
+      if (hasCross) add(new V(0, 1.32, 4.32));
       const junction = path.length - 1;
-      if (active) {
-        const x = finish.z < 0.6 ? lane(finish.x) : finish.x;
-        add(new V(x, 1.28, 4.32));
-        if (finish.z < 0.6) add(new V(x, 1.28, -0.22));
-      }
+      const join = path[path.length - 1].z;
+      const end = active ? sites[active][2] + 2.38 : 4.32;
+      add(new V(0, 1.32, join));
+      const steps = Math.ceil(Math.abs(join - end) / 4);
+      for (let k = 1; k <= steps; k++)
+        add(new V(0, 1.32, join + ((end - join) * k) / steps));
+      if (active) add(new V(finish.x, 1.32, end));
       add(finish);
       if (path.length < 2) path.push(finish);
-      route = new T.CatmullRomCurve3(path, false, "catmullrom", 0.22);
+      route = new T.CatmullRomCurve3(path, false, "catmullrom", 0.085);
       const lengths = route.getLengths(200);
       cross =
         lengths[Math.round((200 * junction) / (path.length - 1))] /
@@ -174,7 +179,8 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       duration =
         entering && !active
           ? 2950
-          : Math.min(5650, 2550 + route.getLength() * 162) +
+          : Math.min(8100, 2450 + route.getLength() * 86) +
+            (hasCross ? 870 : 0) +
             (entering ? 640 : 0);
 
       start = now;
@@ -201,12 +207,14 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       ? T.MathUtils.radToDeg(
           2 *
             Math.atan(
-              approach ? Math.max(0.84, (0.394 * h) / w) : (0.445 * h) / w,
+              approach
+                ? Math.max(0.84, (0.394 * h) / w)
+                : Math.max(0.78, (0.56 * h) / w),
             ),
         )
       : approach
         ? 47
-        : 46;
+        : 54;
 
     const dx = mobile || !approach ? 0 : 0.181,
       dy = mobile && approach ? -0.19 : 0;
@@ -224,7 +232,7 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     if (closed) gate.group.position.y = 1.33;
     const lead = entering ? 0.19 : 0;
     const q = clamp((p - lead) / (1 - lead));
-    const wait = hasCross ? Math.min(0.32, 1330 / duration) : 0;
+    const wait = hasCross ? Math.min(0.3, 1220 / duration) : 0;
     const redAt = cross * (1 - wait);
     const progress = clamp(
       (q - Math.min(wait, Math.max(0, q - redAt))) / (1 - wait),
@@ -278,7 +286,13 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
             ) * 1.05
           : 0) +
         jump * 1.28 +
-        0.09 * speed * Math.abs(Math.sin(progress * route.getLength() * 5));
+        0.09 *
+          speed *
+          Math.abs(
+            Math.sin(
+              progress * Math.min(4 * route.getLength(), duration * 0.022),
+            ),
+          );
       hero.scale.setScalar(
         mix(
           mix(ss, 0.8, ease(progress * 4)),
@@ -293,7 +307,7 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     }
     guide.pose(
       t,
-      closed ? 0 : progress * route.getLength() * 5,
+      closed ? 0 : progress * Math.min(4 * route.getLength(), duration * 0.022),
       speed * (1 - jump),
       jump,
       hide,
@@ -303,11 +317,11 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     if (p < 1) {
       const side = targets[active].x < from.x ? -1 : 1;
       aim.lerpVectors(from, targets[active], u);
-      aim.y += arc * (1.52 + journey * 0.175);
+      aim.y += arc * (1.52 + Math.min(2, journey * 0.1));
       aim.z += arc * 1.14;
       yaw = sy + turn(heading - sy) * u + arc * 0.62 * side;
       pitch = mix(sp, elevation, u) + arc * 0.29;
-      range = mix(sr, distance, u) + arc * (journey * 0.63 + 1.2);
+      range = mix(sr, distance, u) + arc * (Math.min(4, journey * 0.2) + 1.2);
       lens = mix(sf, angle, u) + arc * 5;
       ox = mix(sx, dx, u) * (1 - arc);
       oy = mix(sv, dy, u) * (1 - arc);
@@ -323,11 +337,6 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       bank = 0;
     }
 
-    if (!approach && p === 1) {
-      range = 16.8 * Math.max(1, (1.04 * h) / w);
-      lens = mobile ? T.MathUtils.radToDeg(2 * Math.atan((0.445 * h) / w)) : 46;
-      if (mobile) range = 16.8;
-    }
     if (closed || (entering && p < 1)) {
       const zoom = closed ? 0 : ease((p - 0.17) / 0.81);
       aim.lerp(gateAim, 1 - zoom);
@@ -343,17 +352,25 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       oy *= zoom;
       bank *= zoom;
     }
-    if (p < 1 && active) {
+    if (p < 1 && (active || !entering)) {
       const follow =
         ease(
           (p - (entering ? 0.29 : 0)) /
-            (entering ? 0.24 : Math.min(0.24, redAt + 0.025)),
+            (entering ? 0.24 : hasCross ? Math.min(0.17, redAt + 0.03) : 0.135),
         ) *
-        (1 - ease((p - 0.74) / 0.26));
+        (1 - ease((p - 0.865) / 0.135));
       aim.lerp(hero.position.clone().add(new V(0.36 * hide, 0.62, 0)), follow);
-      range = mix(range, 6.5 - 2 * hide, follow);
-      pitch = mix(pitch, 0.48 - 0.24 * hide, follow);
-      yaw = mix(yaw, 0.16 * Math.sin(q * 6), follow);
+      range = mix(
+        range,
+        (mobile ? 7.6 : 8.3) - 3.55 * hide + Math.sin(q * Math.PI) * 2,
+        follow,
+      );
+      pitch = mix(
+        pitch,
+        0.58 - 0.35 * hide + 0.17 * Math.sin(q * Math.PI),
+        follow,
+      );
+      yaw = mix(yaw, 0.32 * Math.sin(q * 6) * (1 - hide), follow);
       ox *= 1 - follow;
       oy *= 1 - follow;
     }
@@ -366,6 +383,7 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       .add(aim);
     camera.lookAt(aim);
     camera.rotateZ(bank);
+    camera.far = range + 32;
     camera.fov = lens;
     camera.setViewOffset(w, h, -ox * w, -oy * h, w, h);
     camera.updateMatrixWorld();
@@ -373,8 +391,11 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     sky.color.set(state.night ? 0x91a4ff : 0xfff8ee);
     fog.color.set(state.night ? 0x303855 : 0xf6efda);
     fog.near = range + 1;
-    fog.far = range + 16;
-    districts.forEach((s) => s.tick(t, state.night));
+    fog.far = range + 24;
+    districts.forEach((s, i) => {
+      s.group.visible = !i || aim.distanceTo(targets[i]) < 29;
+      if (s.group.visible) s.tick(t, state.night);
+    });
     const used: number[][] = [];
     pins.forEach((el, i) => {
       const n = i + 1;
@@ -390,6 +411,7 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
         !closed &&
         !flying &&
         n !== active &&
+        targets[n].distanceTo(aim) < 16 &&
         probe.y < 1.09 &&
         probe.z < 1 &&
         x > w * (mobile ? 0.06 : active ? 0.43 : 0.07) &&
@@ -563,4 +585,3 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     ctx.restore();
   }
 }
-

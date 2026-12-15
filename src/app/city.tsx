@@ -407,7 +407,7 @@ export function City({
               </a>
             ) : (
               <button onClick={() => go(0)}>
-                <Map size={16} /> City map
+                <Map size={16} /> City entrance
               </button>
             )}
           </div>
@@ -462,7 +462,7 @@ export function City({
                   onClick={() => go(i)}
                 >
                   <Icon size={17} />
-                  {active === i && <b>{label}</b>}
+                  <b>{label}</b>
                 </button>
               );
             })}
