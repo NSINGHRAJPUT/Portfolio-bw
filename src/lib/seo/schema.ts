@@ -8,7 +8,7 @@ export function getOrganizationSchema() {
     url: seoConfig.siteUrl,
     logo: `${seoConfig.siteUrl}/logo.svg`,
     sameAs: [
-      "https://www.linkedin.com/in/n-s-r/",
+      "https://www.linkedin.com/in/neerajsinghrajput/",
       "https://github.com/NSINGHRAJPUT",
     ],
   };
@@ -155,7 +155,7 @@ export function getPersonSchema() {
       addressCountry: "IN",
     },
     sameAs: [
-      "https://www.linkedin.com/in/n-s-r/",
+      "https://www.linkedin.com/in/neerajsinghrajput/",
       "https://github.com/NSINGHRAJPUT",
       "https://drive.google.com/file/d/1--6RFnZO_3DPRppXEh4V_MUyKVA_qNcH/view?usp=sharing",
     ],
