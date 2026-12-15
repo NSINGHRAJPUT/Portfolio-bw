@@ -1,22 +1,13 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowUpRight,
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  Pause,
-  Play,
-  FastForward,
-  Menu,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, ArrowLeft, ArrowRight } from "lucide-react";
 import { portfolioProjects } from "@/config/projects";
 import { siteConfig } from "@/lib/config/site";
-import { Flight } from "./flight";
+import { City } from "./city";
 import "./drive.css";
 import { Track, Backstage } from "./chapters";
+import "./city.css";
 const projects = [
   "toolpin",
   "pawcare",
@@ -44,9 +35,7 @@ function Logo() {
 }
 export default function Home() {
   const reduce = useReducedMotion();
-  const [paused, setPause] = useState(false),
-    [boost, setBoost] = useState(false),
-    [open, menu] = useState(false);
+  const [paused, setPause] = useState(false);
   const [[i, dir], set] = useState([0, 1]);
   const shift = (n: number) =>
     set(([old]) => [(old + n + projects.length) % projects.length, n]);
@@ -57,7 +46,6 @@ export default function Home() {
   }, [reduce]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (e.key === "Escape") menu(false);
       if (
         deck.current &&
         Math.abs(deck.current.getBoundingClientRect().top) < innerHeight * 0.64
@@ -74,96 +62,11 @@ export default function Home() {
     ease: [0.22, 1, 0.36, 1] as const,
   };
   return (
-    <div className="drive" data-still={paused} id="top">
-      <section className="horizon" data-boost={boost}>
-        <Flight boost={boost} paused={paused} />
-        <header>
-          <Logo />
-          <nav data-open={open} onClick={() => menu(false)}>
-            <a href="#work">Work</a>
-            <a href="#profile">About</a>
-            <a href="/services">Services</a>
-            <a href="/blog">Blog</a>
-            <a href="/resume">Résumé ↗</a>
-          </nav>
-          <a href="/contact" className="outline">
-            Let’s talk <ArrowUpRight size={17} />
-          </a>
-          <button
-            className="hamburger"
-            aria-label="Toggle navigation"
-            aria-expanded={open}
-            onClick={() => menu(!open)}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-        </header>
-        <div className="pilot">
-          <div className="pixel">
-            <b /> FULL STACK DEVELOPER
-          </div>
-          <h1 aria-label="Neeraj Singh Rajput">
-            {["Neeraj", "Singh Rajput"].map((line, k) => (
-              <span key={line}>
-                {[...line].map((ch, j) => (
-                  <i
-                    key={j}
-                    style={{ animationDelay: (k * 6 + j) * 0.043 + "s" }}
-                  >
-                    {ch === " " ? " " : ch}
-                  </i>
-                ))}
-              </span>
-            ))}
-          </h1>
-          <p>
-            Four years building web and mobile products with React, Next.js,
-            Node.js and React Native.
-          </p>
-          <a
-            className="launch"
-            href="#work"
-            onClick={(e) => {
-              if (!paused) {
-                e.preventDefault();
-                setBoost(true);
-                setTimeout(() => {
-                  setBoost(false);
-                  deck.current?.scrollIntoView({ behavior: "smooth" });
-                }, 650);
-              }
-            }}
-          >
-            Explore work <ArrowDown size={20} />
-          </a>
-        </div>
-        <div className="console">
-          <button
-            aria-label={paused ? "Play animation" : "Pause animation"}
-            onClick={() => setPause(!paused)}
-          >
-            {paused ? <Play size={16} /> : <Pause size={16} />}{" "}
-            {paused ? "PLAY" : "PAUSE"}
-          </button>
-          <span>MOHALI, IN &nbsp; / &nbsp; IST</span>
-          <button
-            disabled={paused}
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              setBoost(true);
-            }}
-            onLostPointerCapture={() => setBoost(false)}
-            onKeyDown={(e) => {
-              if (e.key === " ") setBoost(true);
-            }}
-            onKeyUp={() => setBoost(false)}
-            onBlur={() => setBoost(false)}
-          >
-            <FastForward size={18} />
-            {boost ? "WARP SPEED" : "HOLD TO BOOST"}
-          </button>
-        </div>
-      </section>
+    <div className="drive metropolis" data-still={paused} id="top">
+      <City paused={paused} pause={setPause} />
+      <a href="#city" className="returnCity">
+        <ArrowLeft size={16} /> City map
+      </a>
       <section id="work" ref={deck}>
         <div className="readout">
           <h2>Selected work</h2>
@@ -266,7 +169,9 @@ export default function Home() {
           </span>
         ))}
       </div>
-      <Track still={paused} />
+      <div id="engineering">
+        <Track still={paused} />
+      </div>
       <section id="profile">
         <small>ABOUT / NEERAJ SINGH RAJPUT</small>
         <h2>I build both sides of the screen.</h2>

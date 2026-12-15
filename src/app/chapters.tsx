@@ -225,7 +225,7 @@ export function Backstage() {
           ))}
         </div>
       </section>
-      <section className="track journal5">
+      <section id="writing" className="track journal5">
         <small>FROM THE BLOG</small>
         <h2>Engineering notes</h2>
         {posts.map((a, i) => (
