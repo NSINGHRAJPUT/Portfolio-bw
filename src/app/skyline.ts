@@ -305,11 +305,25 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       hero.rotation.y = yaw;
       hero.scale.setScalar(sizes[active]);
     }
+
+    // Vault across the traffic lanes between the median and each side street.
+    const lateral = clamp((Math.abs(hero.position.x) - 0.18) / 2.68);
+    const vault =
+      p < 1 && !closed
+        ? Math.sin(
+            Math.PI *
+              (hero.position.z < 1
+                ? lateral
+                : clamp((hero.position.z - 1) / 2.71)),
+          )
+        : 0;
+    hero.position.y += 1.74 * vault;
+    hero.rotation.z = -0.24 * vault;
     guide.pose(
       t,
       closed ? 0 : progress * Math.min(4 * route.getLength(), duration * 0.022),
-      speed * (1 - jump),
-      jump,
+      speed * (1 - Math.max(jump, vault)),
+      Math.max(jump, vault),
       hide,
       !state.still && (closed || p === 1),
     );
@@ -394,7 +408,7 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     fog.far = range + 24;
     districts.forEach((s, i) => {
       s.group.visible = !i || aim.distanceTo(targets[i]) < 29;
-      if (s.group.visible) s.tick(t, state.night);
+      if (s.group.visible) s.tick(t, state.night, aim.z);
     });
     const used: number[][] = [];
     pins.forEach((el, i) => {

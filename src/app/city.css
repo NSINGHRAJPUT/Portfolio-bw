@@ -1075,3 +1075,21 @@
     display: none;
   }
 }
+.metropolis
+  .cityStage[data-night="true"]
+  :is(
+    header,
+    header button,
+    header a,
+    .cityTools button,
+    .travelCity button,
+    .lineCity button[aria-pressed="false"]
+  ) {
+  color: var(--text);
+}
+.metropolis
+  .cityStage[data-night="true"]
+  .lineCity
+  button[aria-pressed="true"] {
+  color: var(--paper);
+}

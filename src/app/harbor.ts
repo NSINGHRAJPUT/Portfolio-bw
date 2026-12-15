@@ -215,6 +215,8 @@ export function district(id: number, onTexture: () => void) {
   }
   let hero: XYZ = [0, 0, 0],
     size = 1;
+  let focusZ = 0,
+    dusk = false;
   const lights = new T.Group();
   group.add(lights);
 
@@ -274,20 +276,57 @@ export function district(id: number, onTexture: () => void) {
     for (let i = -9; i <= 9; i++)
       ball(i * 0.21, 3.8, 0.12, 0.046, 0.046, 0.046, white);
   } else if (id === 0) {
-    box(0, 1.12, 9.68, 8.6, 0.34, 3.84, wood);
-    for (let k = 0; k < 13; k++)
-      box(
-        0,
-        1.3,
-        7.88 + k * 0.3,
-        8.6,
-        0.06,
-        0.284,
-        k % 2 ? 0xf3bd83 : 0xfaca92,
-      );
-    box(0, 1.22, 6.07, 1.44, 0.19, 3.54, wood);
-    for (let i = 0; i < 12; i++)
-      box(0, 1.332, 4.48 + i * 0.29, 1.44, 0.045, 0.27, cream);
+    // Soft light on the road without a dynamic light for every lamp.
+    const pavement = document.createElement("canvas");
+    pavement.width = pavement.height = 96;
+    const brush = pavement.getContext("2d")!;
+    const radial = brush.createRadialGradient(48, 48, 0, 48, 48, 48);
+    radial.addColorStop(0, "rgba(255,225,149,.54)");
+    radial.addColorStop(0.45, "rgba(255,217,129,.26)");
+    radial.addColorStop(1, "rgba(255,200,100,0)");
+    brush.fillStyle = radial;
+    brush.fillRect(0, 0, 96, 96);
+    const glowMap = new T.CanvasTexture(pavement);
+    glowMap.colorSpace = T.SRGBColorSpace;
+    const glowMaterial = new T.MeshBasicMaterial({
+      map: glowMap,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    });
+    function pool(
+      parent: T.Group,
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      l: number,
+    ) {
+      const glow = new T.Mesh(new T.PlaneGeometry(w, l), glowMaterial);
+      glow.rotation.x = -Math.PI / 2;
+      glow.position.set(x, y, z);
+      parent.add(glow);
+      return glow;
+    }
+    const asphalt = 0x394450,
+      concrete = 0xabb5b9,
+      paint = 0xfff6da,
+      curb = 0x606c78;
+    box(0, 1.17, 9.68, 8.6, 0.31, 3.84, concrete);
+    for (let i = -4; i <= 4; i++)
+      for (let k = 0; k < 4; k++)
+        box(
+          i * 0.95,
+          1.327,
+          8.24 + k * 0.95,
+          0.932,
+          0.025,
+          0.932,
+          (i + k) % 2 ? 0xcbd0c9 : 0xd5d5c9,
+        );
+    box(0, 1.22, 6.07, 1.44, 0.23, 3.54, concrete);
+    for (const side of [-1, 1])
+      box(side * 0.56, 1.341, 6.07, 0.038, 0.014, 3.54, paint);
     for (const a of [-1, 1]) {
       for (let k = 0; k < 4; k++)
         box(a * 0.69, 1.57, 4.65 + k * 0.98, 0.07, 0.56, 0.07, dark);
@@ -308,11 +347,19 @@ export function district(id: number, onTexture: () => void) {
       for (let j = 0; j < 4; j++)
         box(a * 3.66, 0.16, 8 + j, 0.26, 2, 0.26, wood);
     }
-    box(0, 1.14, 4.13, 8.9, 0.18, 0.87, wood);
-    for (let j = -17; j <= 17; j++)
-      box(j * 0.25, 1.25, 4.13, 0.235, 0.04, 0.86, cream);
+
+    box(0, 1.14, 4.13, 8.9, 0.26, 0.97, concrete);
+    for (const a of [-1, 1]) box(a * 2.53, 1.22, 3.58, 3.8, 0.12, 0.15, paint);
     for (let j = -3; j <= 3; j++)
       box(j * 1.36, 0.6, 4.13, 0.14, 1.2, 0.19, dark);
+
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 5; k++)
+        box(side * (1.04 + k * 0.81), 1.487, 4.54, 0.06, 0.47, 0.06, dark);
+      box(side * 2.66, 1.734, 4.54, 3.34, 0.069, 0.073, sea);
+      box(side * 3.91, 1.52, 4.05, 0.29, 0.54, 0.28, sea);
+      box(side * 3.91, 1.804, 4.05, 0.332, 0.067, 0.317, dark);
+    }
     // Crossing guard and changing signal.
     box(0.84, 1.93, 3.79, 0.066, 1.36, 0.066, dark);
     box(0.84, 2.54, 3.79, 0.35, 0.72, 0.22, ink);
@@ -357,11 +404,11 @@ export function district(id: number, onTexture: () => void) {
         side === 1 ? 0xec8259 : sea,
       );
       for (let k = 0; k < 3; k++)
-        tree(side * (2.2 + k * 0.87), 2.83, 1.68 + rand());
-      box(side * 2.84, 1.84, 3.61, 0.105, 1.22, 0.1, dark);
+        tree(side * (3.8 + k * 0.87), 2.83, 1.68 + rand());
+      box(side * 3.25, 1.84, 3.61, 0.105, 1.22, 0.1, dark);
       sign(
         side === 1 ? "LAB  >" : "<  STUDIO",
-        side * 2.84,
+        side * 3.25,
         2.38,
         3.68,
         1.57,
@@ -373,13 +420,71 @@ export function district(id: number, onTexture: () => void) {
     for (let j = 0; j < 10; j++) {
       const z = 2 - j * 6;
       box(0, -0.68, z, 100, 0.2, 6.02, 0x39b9bf);
-      box(0, 1.13, z, 2.44, 0.24, 6.01, wood);
-      box(0, 1.26, z, 2.37, 0.065, 6.01, 0xfcd599);
-      for (let k = 0; k < 10; k++)
-        box(0, 1.298, z - 2.75 + k * 0.6, 2.36, 0.012, 0.026, 0xcf9767);
+
+      if (j < 9) {
+        const north = Math.max(-46, z - 3),
+          south = Math.min(1, z + 3),
+          mid = (north + south) / 2,
+          len = south - north;
+        box(0, 1.07, mid, 6.32, 0.23, len, curb);
+        box(0, 1.195, mid, 5.04, 0.05, len, asphalt);
+        box(0, 1.26, mid, 1.02, 0.105, len, concrete);
+        for (const a of [-1, 1]) {
+          box(a * 2.78, 1.25, mid, 0.74, 0.13, len, concrete);
+          box(a * 2.04, 0.31, mid, 0.37, 1.85, 0.63, curb);
+          box(a * 0.59, 1.225, mid, 0.046, 0.012, len, gold);
+          box(a * 2.32, 1.225, mid, 0.044, 0.012, len, paint);
+          for (let k = north + 0.25; k < south; k += 0.5) {
+            const stripe = Math.floor((k + 50) * 2) % 2 ? ink : paint;
+            box(a * 2.45, 1.28, k, 0.096, 0.102, 0.496, stripe);
+            box(a * 0.47, 1.306, k, 0.089, 0.049, 0.496, stripe);
+          }
+          for (let k = north + 0.5; k < south; k += 1.5)
+            if (!wards.some(([, , wz]) => Math.abs(k - wz - 2.38) < 1.1))
+              box(a * 1.45, 1.228, k, 0.053, 0.014, 0.77, paint);
+          for (let k = north + 0.5; k < south; k += 1) {
+            box(a * 2.79, 1.318, k, 0.58, 0.01, 0.018, curb);
+            if (
+              !wards.some(
+                ([x, , wz]) =>
+                  Math.sign(x) === a && Math.abs(k - wz - 2.38) < 1.39,
+              )
+            ) {
+              box(a * 3.09, 1.52, k, 0.055, 0.43, 0.055, dark);
+              box(a * 3.09, 1.72, k, 0.064, 0.056, 1.02, glass);
+            }
+          }
+          if (len >= 4) {
+            const pole = mid + a * 1.13;
+            pool(lights, a * 2.04, 1.25, pole, 2.15, 3.45);
+            box(a * 2.97, 2.51, pole, 0.059, 2.44, 0.059, dark);
+            box(a * 2.97, 1.48, pole, 0.146, 0.34, 0.146, ink);
+            box(a * 2.55, 3.7, pole, 0.9, 0.063, 0.069, dark);
+            box(a * 2.15, 3.68, pole, 0.47, 0.105, 0.22, blue);
+            box(a * 2.15, 3.61, pole, 0.43, 0.045, 0.19, 0xffe68b);
+            box(
+              a * 2.78,
+              3.04,
+              pole,
+              0.33,
+              0.65,
+              0.054,
+              colors[(j + (a === 1 ? 2 : 0)) % 6],
+            );
+            box(
+              a * 2.78,
+              3.07,
+              pole + 0.038,
+              0.157,
+              0.157,
+              0.025,
+              paint,
+              [0, 0, 0.785],
+            );
+          }
+        }
+      }
       for (const a of [-1, 1]) {
-        box(a * 1.05, 0.3, z, 0.23, 1.8, 0.35, dark);
-        box(a * 1.11, 1.32, z, 0.12, 0.1, 6, cream);
         const x = a * (j === 0 ? 12 : 18 + rand() * 5);
         cyl(x, -0.39, z, 4.52, 4.13, 0.75, 0x78a592, 8);
         for (let k = -1; k <= 1; k++) {
@@ -422,24 +527,69 @@ export function district(id: number, onTexture: () => void) {
         box(x, k, z, 3.39, 0.33, 2.91, glass);
       sign(names[i], x, y - 0.45, z + 1.49, 2.51, 0.55, "#133447", "#fff4c8");
       box(x, 1.12, z + 1.85, 3.76, 0.29, 2.35, cream);
-      box(x / 2, 1.16, street, Math.abs(x), 0.245, 1.39, color);
-      box(x / 2, 1.29, street, Math.abs(x), 0.04, 1.31, 0xffe4b4);
-      for (let k = 1.6; k < Math.abs(x) - 1; k += 1.25) {
-        box(a * k, 0.38, street, 0.16, 1.63, 0.68, dark);
-        box(a * k, 1.55, street - 0.61, 0.084, 0.6, 0.084, dark);
-        ball(a * k, 1.89, street - 0.61, 0.105, 0.12, 0.105, gold);
+
+      const span = Math.abs(x) - 3.1,
+        center = a * (3.1 + span / 2);
+      box(center, 1.145, street, span, 0.24, 2.03, concrete);
+      box(center, 1.28, street, span, 0.04, 1.5, asphalt);
+      for (let k = 3.36; k < Math.abs(x); k += 0.86)
+        box(a * k, 1.306, street, 0.43, 0.011, 0.044, paint);
+      for (const b of [-1, 1]) {
+        box(center, 1.31, street + b * 0.85, span, 0.115, 0.23, concrete);
+        box(center, 1.312, street + b * 0.69, span, 0.018, 0.045, gold);
       }
-      box(a * 1.45, 1.95, street - 0.84, 0.085, 1.43, 0.085, dark);
+      for (let k = 3.65; k < Math.abs(x) - 0.55; k += 1.53) {
+        box(a * k, 0.38, street, 0.18, 1.63, 0.83, curb);
+        box(a * k, 1.56, street - 0.91, 0.084, 0.6, 0.084, dark);
+        ball(a * k, 1.89, street - 0.91, 0.105, 0.12, 0.105, gold);
+      }
+      for (let j = 0; j < 8; j++)
+        box(a * (0.686 + j * 0.221), 1.239, street, 0.122, 0.023, 0.92, paint);
+      box(a * 1.45, 1.24, street - a * 0.82, 1.75, 0.025, 0.092, paint);
+      box(a * 2.83, 1.98, street - 0.94, 0.065, 1.38, 0.065, dark);
       sign(
         names[i],
-        a * 1.45,
-        2.62,
-        street - 0.77,
-        1.47,
-        0.39,
-        "#123744",
+        a * 2.83,
+        2.61,
+        street - 0.89,
+        1.52,
+        0.38,
+        "#124844",
         "#fff3c6",
       );
+
+      if (span > 3) {
+        // Two-wheelers parked against the outer curb.
+        for (let n = 0; n < 2; n++) {
+          const sx = a * (Math.abs(x) - 1.88 - n * 1.08),
+            sz = street + 0.53;
+          for (const b of [-1, 1]) {
+            cyl(sx + b * 0.267, 1.432, sz, 0.133, 0.133, 0.113, ink, 9, [
+              Math.PI / 2,
+              0,
+              0,
+            ]);
+            cyl(sx + b * 0.267, 1.432, sz, 0.069, 0.069, 0.129, concrete, 7, [
+              Math.PI / 2,
+              0,
+              0,
+            ]);
+          }
+          box(sx, 1.529, sz, 0.564, 0.129, 0.185, n ? red : sea);
+          box(sx - 0.126, 1.654, sz, 0.344, 0.121, 0.217, ink);
+          box(sx + 0.239, 1.698, sz, 0.092, 0.41, 0.132, dark, [0, 0, 0.16]);
+          box(sx + 0.215, 1.875, sz, 0.061, 0.054, 0.365, ink);
+          ball(sx + 0.284, 1.807, sz, 0.089, 0.083, 0.097, cream);
+        }
+      }
+      if (i === 2 || i === 4 || i === 5) {
+        const bx = -a * 2.83;
+        for (const b of [-1, 1])
+          box(bx, 1.99, street + b * 0.91, 0.055, 1.33, 0.067, dark);
+        box(bx, 2.69, street, 0.91, 0.11, 2.19, color);
+        box(bx, 1.59, street, 0.39, 0.13, 1.45, wood);
+        sign("BUS", bx, 2.53, street + 1.01, 0.68, 0.25, "#164366", "#ffecc0");
+      }
       for (let k = -1; k <= 1; k++)
         tree(x + a * 2.65, z + k * 1.45, 1.65 + rand() * 1.3, 0.07);
       tower(x - a * 0.64, z - 2.36, 1.83, 1.28, 1.9 + rand() * 1.3, color);
@@ -456,6 +606,27 @@ export function district(id: number, onTexture: () => void) {
       tree(opposite - a * 1.22, z + 2.14, 1.77);
       flush();
     });
+
+    for (const z of [1, -46]) {
+      cyl(0, 1.085, z, 2.65, 2.65, 0.26, asphalt, 40);
+      cyl(0, 1.22, z, 0.51, 0.51, 0.14, concrete, 18);
+      for (let k = 0; k < 8; k++) {
+        const angle = (z === 1 ? 0 : Math.PI) + ((k - 3.5) * Math.PI) / 8;
+        box(
+          Math.sin(angle) * 1.45,
+          1.226,
+          z + Math.cos(angle) * 1.45,
+          0.32,
+          0.013,
+          0.05,
+          paint,
+          [0, angle, 0],
+        );
+      }
+    }
+    box(0, 1.26, 3.73, 1.01, 0.11, 0.68, concrete);
+    for (let i = 0; i < 8; i++)
+      box(0, 1.226, 1.55 + i * 0.238, 0.85, 0.014, 0.12, paint);
     for (let i = -4; i <= 4; i++)
       tower(i * 2.55, -51, 2.3, 2, 2 + rand() * 5, 0x72aaba);
     box(0, -0.3, -51, 25, 0.67, 3, 0xa1baa4);
@@ -479,7 +650,7 @@ export function district(id: number, onTexture: () => void) {
       },
       (o, t) => (o.position.x = 3.8 * Math.sin(t * 0.45)),
     );
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < 2; i++)
       moving(
         () => {
           box(0, 0.26, 0, 0.72, 0.25, 0.365, [gold, red, white, sea][i]);
@@ -494,11 +665,147 @@ export function district(id: number, onTexture: () => void) {
         },
         (o, t) =>
           o.position.set(
-            (((t * 1.58 + i * 3.1) % 12.4) - 6.2) * (i % 2 ? 1 : -1),
+            (((t * 1.58 + i * 6.2) % 12.4) - 6.2) * (i % 2 ? 1 : -1),
             0,
             i % 2 ? 0 : -0.63,
           ),
       );
+
+    // Closed two-lane circuit, with tangents matched at each turn.
+    for (let lane = 0; lane < 2; lane++) {
+      const radius = lane ? 1.88 : 1.018,
+        curve = Math.PI * radius,
+        loop = 94 + 2 * curve,
+        count = lane ? 6 : 8;
+      for (let i = 0; i < count; i++) {
+        const kind = (i + lane * 3) % 9,
+          bus = kind === 0,
+          rick = kind === 3,
+          taxi = kind === 2 || kind === 6;
+        const body = bus
+          ? i % 2
+            ? red
+            : sea
+          : rick
+            ? 0x168451
+            : taxi
+              ? gold
+              : [
+                  white,
+                  red,
+                  sea,
+                  blue,
+                  0x9059a6,
+                  0xe4e6e7,
+                  red,
+                  0x327fd6,
+                  0xe46c49,
+                ][kind];
+        const l = bus ? 1.86 : rick ? 0.81 : 1.22,
+          w = bus ? 0.683 : rick ? 0.485 : 0.59;
+        moving(
+          () => {
+            box(0, 0.023, 0, w + 0.085, 0.018, l + 0.07, 0x222d38);
+            box(0, 0.235, 0, w, 0.246, l, body);
+            box(0, 0.126, 0, w * 0.97, 0.084, l + 0.025, ink);
+            box(
+              0,
+              bus ? 0.553 : 0.463,
+              rick ? -0.07 : -0.046,
+              w * 0.93,
+              bus ? 0.43 : 0.256,
+              l * (bus ? 0.967 : 0.646),
+              dark,
+            );
+            box(
+              0,
+              bus ? 0.797 : 0.612,
+              -0.046,
+              w * 0.98,
+              0.077,
+              l * (bus ? 0.99 : 0.615),
+              rick ? gold : body,
+            );
+            if (taxi) box(0, 0.696, 0, 0.24, 0.095, 0.14, white);
+            for (const b of [-1, 1]) {
+              box(
+                b * w * 0.32,
+                0.253,
+                l / 2 + 0.008,
+                0.127,
+                0.073,
+                0.028,
+                0xfff6ae,
+              );
+              box(
+                b * w * 0.32,
+                0.235,
+                -l / 2 - 0.01,
+                0.12,
+                0.085,
+                0.027,
+                0xff3225,
+              );
+              for (const q of [-1, 1])
+                cyl(
+                  b * w * 0.484,
+                  0.139,
+                  l * 0.322 * q,
+                  0.126,
+                  0.126,
+                  0.072,
+                  ink,
+                  8,
+                  [0, 0, Math.PI / 2],
+                );
+              for (let d = bus ? -2 : 0; d <= (bus ? 2 : 0); d++)
+                box(
+                  b * w * 0.471,
+                  bus ? 0.538 : 0.46,
+                  d * 0.31,
+                  0.034,
+                  bus ? 0.45 : 0.25,
+                  0.041,
+                  body,
+                );
+            }
+            box(0, 0.203, -l / 2 - 0.018, 0.146, 0.063, 0.026, cream);
+          },
+          (o, t) => {
+            if (!o.userData.beam)
+              o.userData.beam = pool(o, 0, 0.024, l / 2 + 0.49, 0.92, 1.49);
+            o.userData.beam.visible = dusk;
+            const u =
+              ((i * loop) / count +
+                (i % 2 ? 4.1 : 0) +
+                t * (lane ? 1.96 : 2.71) +
+                lane * 6.4) %
+              loop;
+            let x, z, angle;
+            if (u < 47) {
+              x = -radius;
+              z = u - 46;
+              angle = 0;
+            } else if (u < 47 + curve) {
+              angle = (u - 47) / radius;
+              x = -radius * Math.cos(angle);
+              z = 1 + radius * Math.sin(angle);
+            } else if (u < 94 + curve) {
+              x = radius;
+              z = 48 + curve - u;
+              angle = Math.PI;
+            } else {
+              angle = Math.PI + (u - 94 - curve) / radius;
+              x = -radius * Math.cos(angle);
+              z = -46 + radius * Math.sin(angle);
+            }
+            o.position.set(x, 1.23, z);
+            o.rotation.y = angle;
+            o.visible = Math.abs(z - focusZ) < 21;
+          },
+        );
+      }
+    }
     moving(plane, (o, t) => {
       const a = t * 0.31 - 1.32;
       o.position.set(
@@ -533,21 +840,57 @@ export function district(id: number, onTexture: () => void) {
           o.rotation.z = 0.08 * Math.cos(2 * t);
         },
       );
-    for (let j = 0; j < 4; j++) {
+
+    for (let i = 0; i < 22; i++) {
+      const a = i % 2 ? 1 : -1;
+      const legs: T.Group[] = [];
       moving(
         () => {
-          cyl(0, 0.28, 0, 0.083, 0.117, 0.264, [red, sea, gold, ink][j], 6);
-          ball(0, 0.48, 0, 0.108, 0.12, 0.107, 0xd98958);
-          cyl(0, 0.56, 0, 0.106, 0.117, 0.079, ink, 6);
-          for (const k of [-1, 1])
-            box(k * 0.052, 0.128, 0, 0.058, 0.21, 0.078, dark);
+          cyl(
+            0,
+            0.382,
+            0,
+            0.112,
+            0.14,
+            0.31,
+            [red, blue, sea, gold, 0xb34577][i % 5],
+            6,
+          );
+          ball(0, 0.65, 0, 0.138, 0.147, 0.14, i % 3 ? 0xe9a579 : 0xad6343);
+          cyl(0, 0.748, 0, 0.115, 0.145, 0.106, i % 3 ? ink : wood, 7);
+          box(0, 0.41, -0.14, 0.19, 0.237, 0.12, wood);
+          for (const b of [-1, 1]) {
+            box(b * 0.143, 0.37, 0, 0.066, 0.269, 0.093, cream);
+            const leg = new T.Group();
+            box(b * 0.066, -0.12, 0, 0.088, 0.24, 0.092, ink);
+            box(b * 0.066, -0.239, 0.035, 0.092, 0.052, 0.151, white);
+            const geo = parts.splice(-2);
+            const m = mergeGeometries(geo);
+            geo.forEach((g) => g.dispose());
+            m.computeVertexNormals();
+            leg.add(
+              new T.Mesh(m, new T.MeshStandardMaterial({ vertexColors: true })),
+            );
+            leg.position.y = 0.268;
+            legs.push(leg);
+          }
         },
-        (o, t) =>
+        (o, t) => {
+          if (!legs[0].parent) o.add(...legs);
+          const phase = i * 2.9 + t * 0.27,
+            z = -1 - Math.floor(i / 2) * 4.15 + Math.cos(phase) * 1.78;
+          o.visible = Math.abs(z - focusZ) < 18;
           o.position.set(
-            (j % 2 ? -1 : 1) * (2.12 + Math.sin(0.43 * t + j) * 1.86),
-            0.045 + 0.021 * Math.abs(Math.sin(t * 9)),
-            3.34 + j * 0.163,
-          ),
+            a * 2.67,
+            1.33 + 0.027 * Math.abs(Math.sin(phase * 26)),
+            z,
+          );
+          o.rotation.y = Math.sin(phase) > 0 ? Math.PI : 0;
+          legs.forEach(
+            (leg, k) =>
+              (leg.rotation.x = (k ? 1 : -1) * Math.sin(phase * 26) * 0.53),
+          );
+        },
       );
     }
     for (let j = 0; j < 3; j++)
@@ -788,7 +1131,9 @@ export function district(id: number, onTexture: () => void) {
     signal,
     hero,
     size,
-    tick(t: number, night: boolean) {
+    tick(t: number, night: boolean, focus = 0) {
+      focusZ = focus;
+      dusk = night;
       updates.forEach((fn) => fn(t));
       lights.visible = night;
     },
