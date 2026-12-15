@@ -1,0 +1,434 @@
+.drive {
+  --g: 6vw;
+  --pink: #ff69ad;
+  --edge: #ffffff35;
+  background: #0b0816;
+  color: #fff9f2;
+  overflow: clip;
+}
+.drive button,
+.drive summary {
+  cursor: pointer;
+}
+.horizon {
+  min-height: max(640px, 100svh);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  background: #160929;
+}
+.flight,
+.horizon:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.horizon:after {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #090614d9, transparent 68%),
+    linear-gradient(0deg, #090515d9, transparent 20%);
+}
+.drive header,
+.console,
+.readout,
+.drive footer div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.drive header,
+.console {
+  position: absolute;
+  left: var(--g);
+  right: var(--g);
+  z-index: 3;
+}
+.drive header {
+  top: 0;
+  height: 90px;
+  font-size: 15px;
+}
+.drive a,
+.drive button,
+.pixel,
+.keys,
+.drive nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.3s;
+}
+.drive-logo {
+  font-size: 24px;
+  font-weight: 850;
+  letter-spacing: -0.07em;
+}
+.drive-logo svg {
+  color: var(--pink);
+}
+.drive nav {
+  gap: 3vw;
+}
+.drive a:hover,
+.drive button:hover {
+  color: var(--pink);
+}
+.drive .outline,
+.launch,
+.keys button:has(svg) {
+  padding: 12px 20px;
+  border: 1px solid #ffffff72;
+  border-radius: 35px;
+}
+.drive .hamburger {
+  display: none;
+}
+.pilot {
+  margin: 96px var(--g);
+  transition:
+    transform 0.7s,
+    opacity 0.45s;
+}
+.horizon[data-boost="true"] .pilot {
+  transform: translateX(-8%) scale(0.88);
+  opacity: 0.35;
+}
+.pixel,
+.console,
+.drive small,
+.screen div {
+  font: 12px/1.5 monospace;
+  letter-spacing: 0.12em;
+}
+.pixel,
+.drive small {
+  color: #ff91bf;
+}
+.pixel b {
+  background: var(--pink);
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 14px var(--pink);
+  animation: pulse 1.4s infinite alternate;
+}
+.drive h1 {
+  font-size: clamp(68px, 8.45vw, 170px);
+  line-height: 0.99;
+  font-weight: 750;
+  letter-spacing: -0.085em;
+  margin: 25px 0;
+}
+.drive h1 span {
+  display: block;
+}
+.drive h1 i {
+  display: inline-block;
+  font-style: normal;
+  animation: lift 0.82s cubic-bezier(0.15, 0.84, 0.15, 1) backwards;
+  transition:
+    color 0.3s,
+    transform 0.35s;
+}
+.drive h1 i:hover {
+  transform: translateY(-0.1em);
+  color: var(--pink);
+}
+.drive p {
+  max-width: 27em;
+  color: #dcd6ee;
+  font-size: clamp(16px, 1.3vw, 23px);
+  line-height: 1.6;
+}
+.pilot p {
+  max-width: min(43vw, 26em);
+}
+.drive .launch {
+  background: #fff5ed;
+  color: #15091e;
+  font-weight: 600;
+  margin-top: 32px;
+  padding: 16px 24px;
+  gap: 24px;
+}
+.drive .launch:hover,
+.keys button:has(svg):hover {
+  background: var(--pink);
+  color: #10091b;
+  transform: translateY(-4px);
+}
+.launch svg {
+  animation: bob 1s infinite alternate;
+}
+.console {
+  bottom: 26px;
+  color: #efe6ff;
+}
+.console button {
+  padding: 10px 0;
+  touch-action: none;
+  user-select: none;
+}
+.console button:last-child svg {
+  color: var(--pink);
+  animation: pulse 0.6s infinite alternate;
+}
+#work,
+#profile,
+.drive footer {
+  padding: 8vw var(--g);
+}
+#work {
+  background: radial-gradient(ellipse at 23% 60%, #351550, transparent 50%);
+}
+.drive h2,
+.drive h3,
+.drive footer > a {
+  font-size: clamp(40px, 5.3vw, 120px);
+  line-height: 1;
+  letter-spacing: -0.065em;
+  font-weight: 640;
+}
+.deck {
+  display: grid;
+  grid-template-columns: 56% 38%;
+  gap: 6%;
+  align-items: center;
+  margin-top: 6vw;
+}
+.monitor {
+  position: relative;
+  perspective: 1000px;
+  aspect-ratio: 1.89;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  background: #23192d;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.screen div {
+  height: 14%;
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  padding-inline: 4%;
+  font-size: clamp(9px, 0.85vw, 16px);
+}
+.screen b {
+  color: var(--pink);
+}
+.screen img {
+  width: 100%;
+  height: 86%;
+  object-fit: contain;
+}
+.drive h3 {
+  font-size: clamp(34px, 3.6vw, 80px);
+  margin: 18px 0;
+}
+.project {
+  margin-top: 24px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--pink);
+}
+.keys {
+  display: flex;
+  margin-top: 36px;
+}
+.keys button:has(svg) {
+  padding: 12px;
+}
+.keys button:empty {
+  width: 26px;
+  height: 38px;
+  background: linear-gradient(#584e6c, #584e6c) center/100% 3px no-repeat;
+}
+.keys button[aria-pressed="true"] {
+  background-image: linear-gradient(var(--pink), var(--pink));
+}
+.tape {
+  white-space: nowrap;
+  display: flex;
+  background: #ff80b4;
+  color: #1b0b22;
+  font-size: 3vw;
+  font-weight: 650;
+  transform: rotate(-2deg) scale(1.04);
+  padding: 12px 0;
+}
+.tape span {
+  flex: none;
+  white-space: pre;
+  animation: run 22s linear infinite;
+}
+#profile h2 {
+  max-width: 12em;
+  margin: 30px 0;
+}
+#profile p {
+  max-width: 48em;
+}
+#profile .project {
+  margin-bottom: 56px;
+}
+.drive details {
+  border-top: 1px solid var(--edge);
+  padding: 24px 0;
+}
+.drive summary {
+  list-style: none;
+  font-size: clamp(18px, 2.3vw, 48px);
+  letter-spacing: -0.04em;
+}
+.drive summary:after {
+  content: "+";
+  float: right;
+  color: var(--pink);
+}
+.drive details[open] summary:after {
+  content: "−";
+}
+.drive details p {
+  margin-top: 20px;
+  animation: lift 0.55s;
+}
+.drive footer {
+  background: radial-gradient(ellipse at bottom, #6c195d, #170b2d 75%);
+}
+.drive footer > a {
+  font-size: 13vw;
+}
+.drive footer div {
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 60px;
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(50px) rotateX(80deg);
+    filter: blur(10px);
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0.32;
+  }
+}
+@keyframes bob {
+  to {
+    transform: translateY(5px);
+  }
+}
+@keyframes run {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (max-width: 739px) {
+  .drive header {
+    height: 70px;
+    gap: 15px;
+    font-size: 14px;
+  }
+  .drive .hamburger {
+    display: flex;
+  }
+  .drive nav {
+    display: none;
+  }
+  .drive nav[data-open="true"] {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: #180e2e;
+    padding: 24px 40px;
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    font-size: 20px;
+  }
+  .drive .outline {
+    margin-left: auto;
+    padding: 8px 14px;
+  }
+  .drive-logo svg {
+    width: 34px;
+  }
+  .horizon {
+    align-items: flex-start;
+    min-height: max(750px, 100svh);
+  }
+  .pilot {
+    margin-top: max(110px, 14svh);
+  }
+  .pilot p {
+    max-width: 88vw;
+    font-size: 16px;
+  }
+  .drive h1 {
+    font-size: 15vw;
+    margin: 18px 0;
+  }
+  .drive .launch {
+    margin-top: 20px;
+    padding: 12px 18px;
+  }
+  .horizon:after {
+    background: linear-gradient(
+      #09061477,
+      transparent 60%,
+      transparent 82%,
+      #090515eb
+    );
+  }
+  .console {
+    bottom: 12px;
+    font-size: 10px;
+  }
+  .console span {
+    display: none;
+  }
+  .deck {
+    display: block;
+    margin-top: 36px;
+  }
+  .monitor {
+    margin-bottom: 30px;
+  }
+  .readout {
+    align-items: start;
+    gap: 24px;
+  }
+  .readout a {
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+  #work,
+  #profile,
+  .drive footer {
+    padding-block: 70px;
+  }
+  .tape {
+    font-size: 6vw;
+  }
+}
+.drive[data-still="true"] * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drive * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
