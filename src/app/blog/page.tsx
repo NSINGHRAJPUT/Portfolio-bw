@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BlogError from "./error";
 
 import { PageHero } from "@/components/sections/page-hero";
 import { BlogListSection } from "@/components/sections/blog-list-section";
@@ -20,7 +21,8 @@ interface BlogPageProps {
 
 export default async function BlogPage({ searchParams }: BlogPageProps) {
   const { tag } = await searchParams;
-  const posts = await getPublishedPosts(tag);
+  const posts = await getPublishedPosts(tag).catch(() => null);
+  if (!posts) return <BlogError />;
 
   return (
     <>
@@ -50,3 +52,4 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     </>
   );
 }
+
