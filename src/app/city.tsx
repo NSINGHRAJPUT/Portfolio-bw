@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
+  RotateCcw,
   ArrowRight,
   ArrowLeft,
   ArrowUpRight,
@@ -100,6 +101,7 @@ export function City({
   const stage = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     world = useRef<Tour>({
+      entered: false,
       stop: 0,
       orbit: 0,
       rise: 0,
@@ -119,8 +121,16 @@ export function City({
   const drag = useRef<{ x: number; y: number; a: number; b: number } | null>(
     null,
   );
+
+  const [entered, enter] = useState(false);
+  function explore() {
+    world.current.entered = true;
+    enter(true);
+    wake.current();
+  }
   const stop = stops[active];
   function go(i: number) {
+    explore();
     world.current.orbit = world.current.rise = 0;
     wake.current();
     const el = stage.current;
@@ -143,6 +153,7 @@ export function City({
         6,
         Math.max(0, Math.round((-rect.top * 6) / (rect.height - height))),
       );
+      if (index && !world.current.entered) explore();
       if (world.current.stop !== index) {
         world.current.orbit = world.current.rise = 0;
         world.current.stop = index;
@@ -223,6 +234,7 @@ export function City({
       <div
         className="cityStage"
         data-stop={active}
+        data-gate={!entered}
         data-night={night}
         data-ready={ready}
         onPointerMove={(e) => {
@@ -239,10 +251,7 @@ export function City({
           <b />
           <b />
         </div>
-        <canvas
-          ref={canvas}
-          aria-label="Interactive miniature waterfront city"
-        />
+        <canvas ref={canvas} aria-label="Interactive waterfront city" />
         <div
           className="orbitCity"
           aria-label="Drag to orbit the city"
@@ -318,6 +327,45 @@ export function City({
           </button>
         </header>
 
+        {!entered && (
+          <div className="gatePanel">
+            <button className="enterGate" onClick={explore}>
+              Explore <ArrowRight size={22} />
+            </button>
+            <div className="gateIntro">
+              <h1>Neeraj Singh Rajput</h1>
+              <span>Full-stack developer · Mohali, India</span>
+              <a href="#work">View work ↓</a>
+            </div>
+          </div>
+        )}
+        <span className="guardLine">
+          {
+            [
+              "",
+              "Act natural…",
+              "I’m just a lamppost.",
+              "No spoilers, officer!",
+              "Shhh… library voice.",
+              "Definitely not late.",
+              "Who invited the cops?",
+            ][active]
+          }
+        </span>
+        {entered && (
+          <div className="cityHelp">
+            <span>Drag to orbit · Scroll to travel</span>
+            <button
+              aria-label="Reset camera"
+              onClick={() => {
+                world.current.orbit = world.current.rise = 0;
+                wake.current();
+              }}
+            >
+              <RotateCcw size={15} />
+            </button>
+          </div>
+        )}
         <div className="cityCopy" key={active} aria-live="polite">
           <small>
             <i />
@@ -337,6 +385,12 @@ export function City({
             </h2>
           )}
           <p>{stop[4]}</p>
+          {active === 1 && (
+            <details className="introBio">
+              <summary>My stack & experience</summary>
+              {stops[0][4]}
+            </details>
+          )}
           <div className="cityActions">
             {active ? (
               <a className="tourButton" href={stop[6]}>
@@ -414,7 +468,6 @@ export function City({
             })}
           </div>
           <div className="travelCity">
-            <small>Drag to orbit · Scroll to travel</small>
             <button
               aria-label="Previous destination"
               onClick={() => go(active - 1)}

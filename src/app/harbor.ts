@@ -205,7 +205,132 @@ export function district(id: number, onTexture: () => void) {
     size = 1;
   const lights = new T.Group();
   group.add(lights);
-  if (id === 0) {
+
+  const doors: T.Group[] = [];
+  const marshal = new T.Group(),
+    signal = new T.Group();
+  if (id === 7) {
+    // Twin hinged iron gates, enamel arch, brass finials and lanterns.
+    for (const side of [-1, 1]) {
+      const x = 2.26 * side;
+      box(x, 1.65, 0, 0.56, 3.3, 0.64, sea);
+      for (const y of [0.22, 0.55, 2.84, 3.24])
+        box(x, y, 0, 0.68, 0.14, 0.77, gold);
+      box(x, 1.7, 0.34, 0.34, 2.08, 0.06, dark);
+      for (let k = 0; k < 6; k++)
+        ball(x, 0.9 + 0.32 * k, 0.4, 0.065, 0.065, 0.065, cream);
+      box(x, 3.53, 0, 0.42, 0.56, 0.42, cream);
+      cyl(x, 3.92, 0, 0.02, 0.52, 0.33, red, 4);
+      ball(x, 4.14, 0, 0.1, 0.1, 0.1, gold);
+      flush();
+      const door = new T.Group();
+      doors.push(door);
+      group.add(door);
+      door.position.set(2 * side, 0, 0);
+      for (let j = 0; j <= 8; j++) {
+        let h = 2.25 + 0.55 * Math.sin((j * Math.PI) / 16);
+        box(-side * j * 0.245, h / 2, 0, 0.078, h, 0.11, dark);
+        cyl(-side * j * 0.245, h + 0.09, 0, 0.001, 0.1, 0.23, gold, 5);
+      }
+      for (const y of [0.2, 0.55, 1.64, 2.1])
+        box(-side, y, 0, 2, 0.102, 0.16, y === 0.55 ? gold : dark);
+      for (let j = 0; j < 4; j++)
+        box(
+          -side * (0.25 + j * 0.49),
+          1.09,
+          0,
+          0.33,
+          0.33,
+          0.15,
+          sea,
+          [0, 0, 0.785],
+        );
+      flush(door);
+    }
+    box(0, 3.32, 0, 4.42, 0.87, 0.38, gold);
+    box(0, 3.32, 0.2, 4.25, 0.74, 0.12, dark);
+    sign(
+      "NEERAJ SINGH RAJPUT",
+      0,
+      3.32,
+      0.27,
+      4.04,
+      0.57,
+      "#15364c",
+      "#fff1ca",
+    );
+    for (let i = -9; i <= 9; i++)
+      ball(i * 0.21, 3.8, 0.12, 0.046, 0.046, 0.046, white);
+  } else if (id === 0) {
+    box(0, 1.12, 9.68, 8.6, 0.34, 3.84, wood);
+    for (let k = 0; k < 13; k++)
+      box(
+        0,
+        1.3,
+        7.88 + k * 0.3,
+        8.6,
+        0.06,
+        0.284,
+        k % 2 ? 0xf3bd83 : 0xfaca92,
+      );
+    box(0, 1.22, 6.07, 1.44, 0.19, 3.54, wood);
+    for (let i = 0; i < 12; i++)
+      box(0, 1.332, 4.48 + i * 0.29, 1.44, 0.045, 0.27, cream);
+    for (const a of [-1, 1]) {
+      for (let k = 0; k < 4; k++)
+        box(a * 0.69, 1.57, 4.65 + k * 0.98, 0.07, 0.56, 0.07, dark);
+      box(a * 0.69, 1.86, 6.16, 0.09, 0.085, 3.29, red);
+      for (let i = 0; i < 8; i++)
+        box(a * (2.68 + i * 0.23), 2.05, 9, 0.1, 1.5, 0.1, dark);
+      box(a * 3.34, 2.69, 9, 1.72, 0.12, 0.14, gold);
+      for (let k = 0; k < 3; k++)
+        ball(
+          a * (2.95 + k * 0.54),
+          1.66,
+          9.36,
+          0.57,
+          0.52 + k * 0.2,
+          0.53,
+          k % 2 ? leaf : mint,
+        );
+      for (let j = 0; j < 4; j++)
+        box(a * 3.66, 0.16, 8 + j, 0.26, 2, 0.26, wood);
+      box(a * 2.23, 1.13, 1.88, 0.81, 0.17, 4.84, wood);
+      for (let i = 0; i < 16; i++)
+        box(a * 2.23, 1.23, -0.36 + i * 0.3, 0.84, 0.05, 0.28, cream);
+    }
+    box(0, 1.14, 4.13, 8.9, 0.18, 0.87, wood);
+    for (let j = -17; j <= 17; j++)
+      box(j * 0.25, 1.25, 4.13, 0.235, 0.04, 0.86, cream);
+    for (let j = -3; j <= 3; j++)
+      box(j * 1.36, 0.6, 4.13, 0.14, 1.2, 0.19, dark);
+    // Crossing guard and changing signal.
+    box(0.84, 1.93, 3.79, 0.066, 1.36, 0.066, dark);
+    box(0.84, 2.54, 3.79, 0.35, 0.72, 0.22, ink);
+    ball(0.84, 2.54, 3.92, 0.088, 0.088, 0.05, gold);
+    flush();
+    group.add(signal, marshal);
+    ball(0, 0, 0, 0.11, 0.11, 0.07, white);
+    flush(signal);
+    signal.position.set(0.84, 2.32, 3.94);
+    for (const a of [-1, 1]) {
+      box(a * 0.095, 0.19, 0, 0.144, 0.37, 0.17, dark);
+      box(a * 0.095, 0.05, 0.04, 0.16, 0.1, 0.24, ink);
+      box(a * 0.22, 0.45, 0, 0.1, 0.35, 0.13, blue, [0, 0, a * 0.24]);
+      ball(a * 0.27, 0.28, 0, 0.074, 0.076, 0.075, cream);
+    }
+    box(0, 0.49, 0, 0.36, 0.36, 0.24, blue);
+    box(0, 0.37, 0, 0.38, 0.07, 0.26, ink);
+    box(0.095, 0.56, 0.133, 0.074, 0.084, 0.026, gold);
+    ball(0, 0.86, 0, 0.267, 0.272, 0.24, 0xe59b67);
+    box(0, 0.89, 0.203, 0.42, 0.092, 0.062, ink);
+    box(0, 0.79, 0.225, 0.22, 0.045, 0.04, wood);
+    cyl(0, 1.08, 0, 0.323, 0.24, 0.14, dark);
+    box(0, 1, 0.134, 0.46, 0.036, 0.33, dark);
+    box(0, 1.08, 0.285, 0.087, 0.087, 0.035, gold);
+    flush(marshal);
+    marshal.position.set(1.33, 1.28, 3.82);
+
     // The waterfront, two avenues and raised tram line.
     cyl(0, -0.94, 0, 8.24, 7.84, 0.42, 0x12818c, 48);
     cyl(0, -0.63, 0, 8.25, 8.25, 0.28, 0x41c9cb, 48);
@@ -653,6 +778,9 @@ export function district(id: number, onTexture: () => void) {
 
   return {
     group,
+    doors,
+    marshal,
+    signal,
     hero,
     size,
     tick(t: number, night: boolean) {
@@ -661,3 +789,4 @@ export function district(id: number, onTexture: () => void) {
     },
   };
 }
+

@@ -2,6 +2,7 @@ import * as T from "three";
 import { district } from "./harbor";
 import { traveler } from "./resume/trek";
 export type Tour = {
+  entered: boolean;
   stop: number;
   orbit: number;
   rise: number;
@@ -31,7 +32,7 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
   scene.fog = fog;
   // x, floor, z, scale, camera target above floor, heading, elevation, distance
   const sites = [
-    [0, 0, 0, 1, 1.83, 0.38, 0.55, 22],
+    [0, 0, 0, 1, 1.85, 0.24, 0.62, 16.8],
     [-4.13, 1.18, 1.97, 0.4, 0.69, 0.39, 0.39, 6.45],
     [0, 4.91, -2.53, 0.356, 0.65, 0.55, 0.42, 6.55],
     [0, 1.16, 1.97, 0.354, 0.82, -0.23, 0.38, 6.8],
@@ -49,12 +50,23 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
   const targets = sites.map(
     ([x, y, z, , , , ,], i) => new V(x, y + sites[i][4], z),
   );
+
+  const gate = district(7, wake);
+  gate.group.position.set(0, 1.33, 9);
+  scene.add(gate.group);
+  const { marshal, signal } = districts[0];
+  let closed = true,
+    entering = false,
+    route = new T.CatmullRomCurve3([new V(), new V(0, 0, 1)]),
+    cross = 0.5,
+    hasCross = false;
+  const gateAim = new V(0, 3.24, 9);
   const guide = traveler();
   scene.add(guide.body);
   function landing(i: number) {
     const { hero, group } = districts[i];
     return i === 0
-      ? new V(3.8 * Math.sin(0.45 * t), 1.14, 5.95)
+      ? new V(0, 1.36, 5.15)
       : new V(...hero).multiplyScalar(group.scale.x).add(group.position);
   }
   const sizes = districts.map(({ size, group }) => size * group.scale.x);
@@ -117,7 +129,10 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     if (!state.still) t += dt;
 
     const mobile = w < 760;
-    if (state.stop !== active) {
+
+    if (state.stop !== active || (closed && state.entered)) {
+      entering = closed;
+      closed = false;
       sy = yaw;
       sp = pitch;
       sr = range;
@@ -130,7 +145,38 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       ss = guide.body.scale.x;
       active = state.stop;
       journey = aim.distanceTo(targets[active]);
-      duration = 1740 + journey * 78;
+
+      const path = [launch.clone()];
+      const add = (v: T.Vector3) => {
+        if (path[path.length - 1].distanceTo(v) > 0.09) path.push(v);
+      };
+      const lane = (x: number) => (x < -0.1 ? -2.23 : 2.23);
+      if (entering) add(new V(0, 1.36, 7.72));
+      else if (launch.z < 0.6) add(new V(lane(launch.x), 1.28, -0.22));
+      if (launch.z < 4)
+        add(new V(launch.z < 0.6 ? lane(launch.x) : launch.x, 1.28, 4.32));
+      hasCross = active !== 0;
+      const finish = landing(active);
+      if (hasCross || launch.z < 4.1) add(new V(0, 1.29, 4.32));
+      const junction = path.length - 1;
+      if (active) {
+        const x = finish.z < 0.6 ? lane(finish.x) : finish.x;
+        add(new V(x, 1.28, 4.32));
+        if (finish.z < 0.6) add(new V(x, 1.28, -0.22));
+      }
+      add(finish);
+      if (path.length < 2) path.push(finish);
+      route = new T.CatmullRomCurve3(path, false, "catmullrom", 0.22);
+      const lengths = route.getLengths(200);
+      cross =
+        lengths[Math.round((200 * junction) / (path.length - 1))] /
+        (route.getLength() || 1);
+      duration =
+        entering && !active
+          ? 2950
+          : Math.min(5650, 2550 + route.getLength() * 162) +
+            (entering ? 640 : 0);
+
       start = now;
     }
     const p =
@@ -150,16 +196,110 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       1.21,
     );
     const distance =
-      site[7] * Math.max(1, mobile ? 1 : ((approach ? 1.21 : 1.58) * h) / w);
+      site[7] * Math.max(1, mobile ? 1 : ((approach ? 1.21 : 1.04) * h) / w);
     const angle = mobile
       ? T.MathUtils.radToDeg(
-          2 * Math.atan(Math.max(0.84, ((approach ? 0.394 : 0.47) * h) / w)),
+          2 *
+            Math.atan(
+              approach ? Math.max(0.84, (0.394 * h) / w) : (0.445 * h) / w,
+            ),
         )
       : approach
         ? 47
         : 46;
-    const dx = mobile ? 0 : approach ? 0.181 : 0.214,
-      dy = mobile ? -0.19 : 0;
+
+    const dx = mobile || !approach ? 0 : 0.181,
+      dy = mobile && approach ? -0.19 : 0;
+    const clamp = (n: number) => Math.max(0, Math.min(1, n));
+    const ease = (v: number) => {
+      const n = clamp(v);
+      return n * n * (3 - 2 * n);
+    };
+    const opening = closed ? 0 : entering ? ease(p / 0.28) : 1;
+    gate.group.visible = closed || (entering && p < 0.63);
+    gate.doors.forEach(
+      (door, i) => (door.rotation.y = (i ? -1 : 1) * opening * 1.69),
+    );
+    gate.group.position.y = 1.33 - 5.9 * ease((p - 0.4) / 0.23);
+    if (closed) gate.group.position.y = 1.33;
+    const lead = entering ? 0.19 : 0;
+    const q = clamp((p - lead) / (1 - lead));
+    const wait = hasCross ? Math.min(0.32, 1330 / duration) : 0;
+    const redAt = cross * (1 - wait);
+    const progress = clamp(
+      (q - Math.min(wait, Math.max(0, q - redAt))) / (1 - wait),
+    );
+    const hide = hasCross
+      ? ease((q - redAt + 0.04) / 0.04) * (1 - ease((q - redAt - wait) / 0.04))
+      : 0;
+    marshal.rotation.y = -0.28 + Math.sin(t * 2) * 0.3 - hide * 1.18;
+    signal.position.y = hide > 0.3 ? 2.76 : 2.32;
+    (
+      (signal.children[0] as T.Mesh).material as T.MeshStandardMaterial
+    ).color.set(hide > 0.3 ? 0xff2919 : 0x26ff85);
+    if (root.dataset.crossing !== String(hide > 0.3))
+      root.dataset.crossing = String(hide > 0.3);
+    const hero = guide.body,
+      foot = landing(active);
+    const speed =
+      ease(progress * 12) * (1 - ease((progress - 0.91) * 11)) * (1 - hide);
+    const jump =
+      active && foot.y > 3 && progress > 0.5
+        ? Math.sin(
+            Math.PI *
+              clamp(
+                1 - ((1 - progress) * route.getLength()) / Math.max(3, foot.y),
+              ),
+          )
+        : 0;
+    if (closed) {
+      hero.position.set(-1.14, 1.35, 9.86);
+      hero.rotation.y = 0.24;
+      hero.scale.setScalar(1.15);
+    } else if (p < 1) {
+      route.getPointAt(progress, hero.position);
+      const tangent = route.getTangentAt(progress);
+      const direction = Math.atan2(tangent.x, tangent.z);
+      hero.rotation.y =
+        direction +
+        turn(yaw - direction) *
+          Math.max(
+            hide,
+            ease((progress - 0.89) / 0.11),
+            entering ? 1 - ease(p / 0.21) : 0,
+          ) +
+        jump * 0.42;
+      hero.position.y = Math.max(1.27, hero.position.y);
+      hero.position.y +=
+        (launch.y > 3
+          ? Math.sin(
+              Math.PI *
+                clamp((progress * route.getLength()) / Math.max(3, launch.y)),
+            ) * 1.05
+          : 0) +
+        jump * 1.28 +
+        0.09 * speed * Math.abs(Math.sin(progress * route.getLength() * 5));
+      hero.scale.setScalar(
+        mix(
+          mix(ss, 0.8, ease(progress * 4)),
+          sizes[active],
+          ease((progress - 0.8) * 5),
+        ),
+      );
+    } else {
+      hero.position.copy(foot);
+      hero.rotation.y = yaw;
+      hero.scale.setScalar(sizes[active]);
+    }
+    guide.pose(
+      t,
+      closed ? 0 : progress * route.getLength() * 5,
+      speed * (1 - jump),
+      jump,
+      hide,
+      !state.still && (closed || p === 1),
+    );
+
     if (p < 1) {
       const side = targets[active].x < from.x ? -1 : 1;
       aim.lerpVectors(from, targets[active], u);
@@ -182,7 +322,42 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       oy = dy;
       bank = 0;
     }
-    const flying = p < 0.86;
+
+    if (!approach && p === 1) {
+      range = 16.8 * Math.max(1, (1.04 * h) / w);
+      lens = mobile ? T.MathUtils.radToDeg(2 * Math.atan((0.445 * h) / w)) : 46;
+      if (mobile) range = 16.8;
+    }
+    if (closed || (entering && p < 1)) {
+      const zoom = closed ? 0 : ease((p - 0.17) / 0.81);
+      aim.lerp(gateAim, 1 - zoom);
+      range = mix(7.25, range, zoom);
+      pitch = mix(0.09, pitch, zoom);
+      yaw = mix(state.x * 0.04, yaw, zoom);
+      lens = mix(
+        T.MathUtils.radToDeg(2 * Math.atan(Math.max(0.42, (0.423 * h) / w))),
+        lens,
+        zoom,
+      );
+      ox *= zoom;
+      oy *= zoom;
+      bank *= zoom;
+    }
+    if (p < 1 && active) {
+      const follow =
+        ease(
+          (p - (entering ? 0.29 : 0)) /
+            (entering ? 0.24 : Math.min(0.24, redAt + 0.025)),
+        ) *
+        (1 - ease((p - 0.74) / 0.26));
+      aim.lerp(hero.position.clone().add(new V(0.36 * hide, 0.62, 0)), follow);
+      range = mix(range, 6.5 - 2 * hide, follow);
+      pitch = mix(pitch, 0.48 - 0.24 * hide, follow);
+      yaw = mix(yaw, 0.16 * Math.sin(q * 6), follow);
+      ox *= 1 - follow;
+      oy *= 1 - follow;
+    }
+    const flying = p < 0.94;
     if (root.dataset.travel !== String(flying))
       root.dataset.travel = String(flying);
     const d = range * Math.cos(pitch);
@@ -200,13 +375,6 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     fog.near = range + 1;
     fog.far = range + 16;
     districts.forEach((s) => s.tick(t, state.night));
-    const foot = landing(active),
-      hero = guide.body;
-    hero.position.lerpVectors(launch, foot, u);
-    hero.position.y += arc * (3.1 + journey * 0.36);
-    hero.rotation.y = yaw + arc * 2.44;
-    hero.scale.setScalar(mix(ss, sizes[active], u) + arc * 0.24);
-    guide.pose(t, 0, 0, arc, 0, !state.still && p === 1);
     const used: number[][] = [];
     pins.forEach((el, i) => {
       const n = i + 1;
@@ -214,15 +382,20 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       probe.y += [0.94, 1, 0.99, 1.12, 1.05, 1.15][i];
       probe.project(camera);
       const x = (1 + probe.x) * w * 0.5,
-        y = (1 - probe.y) * h * 0.5;
+        y = Math.max(
+          active || mobile ? 0 : Math.max(90, 0.1 * h + 24),
+          (1 - probe.y) * h * 0.5,
+        );
       const on =
+        !closed &&
         !flying &&
         n !== active &&
+        probe.y < 1.09 &&
         probe.z < 1 &&
-        x > w * (mobile ? 0.06 : 0.43) &&
+        x > w * (mobile ? 0.06 : active ? 0.43 : 0.07) &&
         x < w * (mobile ? 0.94 : 0.953) &&
-        y > (mobile ? 94 : 99) &&
-        y < h * (mobile ? 0.48 : 0.79) &&
+        y > (mobile ? 94 : 75) &&
+        y < h * (mobile && active ? 0.48 : 0.82) &&
         !used.some(
           ([a, b]) =>
             Math.abs(a - x) < (mobile ? 33 : 94) && Math.abs(b - y) < 40,
@@ -390,3 +563,4 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     ctx.restore();
   }
 }
+
