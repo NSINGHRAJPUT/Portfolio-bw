@@ -1,0 +1,506 @@
+.terminal {
+  --signal: #73ffe4;
+  padding-top: 28px;
+}
+.consoleNav,
+.machineTools,
+.chapterKeys,
+.terminal button {
+  display: flex;
+  align-items: center;
+}
+.consoleNav {
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid #ffffff25;
+  padding-bottom: 20px;
+}
+.terminal button {
+  cursor: pointer;
+  justify-content: center;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.consoleNav button {
+  gap: 10px;
+  color: #bcb7d8;
+  padding: 10px 14px;
+  border-radius: 32px;
+}
+.consoleNav span,
+.machineTools,
+.chapterKeys {
+  font: 12px/1.5 monospace;
+  letter-spacing: 0.04em;
+}
+.consoleNav button[aria-pressed="true"],
+.terminal button:hover,
+.machineTools button[aria-pressed="true"] {
+  background: var(--signal);
+  color: #16132a;
+}
+.consoleGrid {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  align-items: center;
+  min-height: calc(100svh - 195px);
+  padding: 3vw 0;
+}
+.terminalText {
+  z-index: 1;
+  pointer-events: none;
+}
+.terminalText :is(a, button) {
+  pointer-events: auto;
+}
+.terminalText small {
+  color: var(--signal);
+}
+.ink main .cv .terminal h1 {
+  font-size: clamp(52px, 6.55vw, 138px);
+  line-height: 1.02;
+  letter-spacing: -0.075em;
+  margin: 20px 0;
+}
+.terminal h2 {
+  font-size: clamp(35px, 4.4vw, 83px);
+  margin: 20px 0;
+}
+.terminal p {
+  max-width: 36ch;
+}
+.chapterIn {
+  animation: chapterIn 0.54s cubic-bezier(0.22, 0.7, 0.22, 1);
+}
+.chapterIn a {
+  display: inline-block;
+  color: var(--signal);
+  margin-top: 12px;
+}
+@keyframes chapterIn {
+  from {
+    opacity: 0.1;
+    transform: perspective(600px) translateY(16px) rotateX(-12deg);
+    filter: blur(6px);
+  }
+}
+.chapterKeys {
+  gap: 16px;
+  margin: 26px 0;
+}
+.chapterKeys button,
+.machineTools button {
+  height: 42px;
+  width: 42px;
+  border: 1px solid #fff5;
+  border-radius: 50%;
+}
+.terminal .cvActions {
+  gap: 16px;
+  font-size: 14px;
+}
+.terminal .cvActions a:first-child {
+  background: var(--signal);
+  padding: 13px 19px;
+}
+.machineTools {
+  justify-content: center;
+  gap: 12px;
+  color: #d5d2ea;
+}
+.machineTools button {
+  width: 36px;
+  height: 36px;
+}
+.stage3 {
+  width: 100%;
+  height: clamp(330px, 43vw, 670px);
+  position: relative;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  perspective: 1100px;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--signal) 12%, transparent),
+    transparent 70%
+  );
+}
+.stage3[data-drag] {
+  cursor: grabbing;
+}
+.stage3:before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border: 1px solid #ffffff15;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 22px #ffffff03,
+    0 0 0 46px #ffffff02;
+}
+.shadow3 {
+  position: absolute;
+  bottom: 3%;
+  left: 10%;
+  width: 82%;
+  height: 22%;
+  background: radial-gradient(
+    ellipse,
+    #04010e 12%,
+    #09031377 44%,
+    transparent 70%
+  );
+  filter: blur(8px);
+}
+.scale3,
+.rig3,
+.assembly3,
+.board3,
+.backpack3,
+.block3 {
+  position: absolute;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.scale3 {
+  top: 47%;
+  left: 50%;
+  transform: scale3d(var(--fit, 0.75), var(--fit, 0.75), var(--fit, 0.75));
+}
+.rig3 {
+  transform: rotateX(-13deg) rotateY(-23deg);
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.stage3[data-drag] .rig3 {
+  transition: none;
+}
+.assembly3,
+.board3,
+.backpack3 {
+  transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.24, 1);
+}
+.rig3[data-open="true"] .assembly3 {
+  transform: translate3d(0, -42px, 40px);
+}
+.rig3[data-open="true"] .backpack3 {
+  transform: translate3d(0, -36px, -92px);
+}
+.rig3[data-open="true"] .board3 {
+  transform: translate3d(0, 26px, 35px);
+}
+.rig3[data-open="true"] {
+  scale: 0.84;
+}
+.block3 {
+  --face: #d9d1ea;
+  --side: #9085b2;
+  --top: #fff4f8;
+  --bottom: #564870;
+}
+.block3 > div {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  box-shadow:
+    inset 0 0 0 1px #39245833,
+    inset 0 0 4px #fff6;
+}
+.front3 {
+  transform: translateZ(var(--depth));
+  background: linear-gradient(
+    130deg,
+    var(--top),
+    var(--face) 25%,
+    var(--face) 65%,
+    var(--side)
+  );
+}
+.rear3 {
+  transform: rotateY(180deg);
+  background: var(--side);
+}
+.block3 > .right3,
+.block3 > .left3 {
+  width: var(--depth);
+  background: linear-gradient(165deg, var(--side), var(--bottom));
+}
+.block3 > .right3 {
+  left: 100%;
+  transform-origin: left;
+  transform: rotateY(-90deg) rotateY(180deg) translateX(-100%);
+}
+.block3 > .left3 {
+  left: auto;
+  right: 100%;
+  transform-origin: right;
+  transform: rotateY(90deg) rotateY(180deg) translateX(100%);
+}
+.block3 > .top3,
+.block3 > .base3 {
+  height: var(--depth);
+  background: linear-gradient(150deg, var(--top), var(--face));
+}
+.block3 > .top3 {
+  top: auto;
+  bottom: 100%;
+  transform-origin: bottom;
+  transform: rotateX(90deg) translateY(100%);
+}
+.block3 > .base3 {
+  top: 100%;
+  transform-origin: top;
+  transform: rotateX(-90deg) translateY(-100%);
+  background: var(--bottom);
+}
+.housing .right3:after,
+.housing .left3:after,
+.backpack .rear3:before,
+.baseunit .right3:after,
+.baseunit .left3:after,
+.grille3 {
+  content: "";
+  position: absolute;
+  inset: 15% 14% 63%;
+  background: repeating-linear-gradient(
+    90deg,
+    #362745 0 3px,
+    transparent 3px 7px
+  );
+}
+.backpack .rear3:before {
+  inset: 10% 10% 60%;
+}
+.backpack .rear3:after {
+  content: "NSR • 2026";
+  position: absolute;
+  bottom: 30px;
+  left: 40px;
+  padding: 12px 34px;
+  background: #241c38;
+  color: white;
+  font: 12px monospace;
+}
+.bezel {
+  margin: 16px 16px 0;
+  background: linear-gradient(140deg, #75628e, #f8edf7);
+  padding: 10px;
+  border-radius: 22px;
+}
+.crt {
+  height: 179px;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at bottom, #642678, #1b0f38 60%, #080b1e);
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  color: var(--signal);
+  box-shadow:
+    inset 0 0 20px 4px #010312,
+    0 2px 3px white;
+  font: 11px monospace;
+  animation: startCRT 0.46s ease-out;
+}
+@keyframes startCRT {
+  from {
+    transform: scaleY(0.03);
+    filter: brightness(4);
+  }
+}
+.crt:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 3px),
+    linear-gradient(136deg, #ffffff2e, transparent 53%);
+  box-shadow: inset 0 0 15px #0008;
+}
+.system3 {
+  position: absolute;
+  top: 13px;
+  left: 16px;
+  font-size: 9px;
+}
+.disc3 {
+  position: absolute;
+  top: 36px;
+  left: 72px;
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  background: linear-gradient(#fff19c, #ff5d94 65%, #9123dc);
+  mask-image: repeating-linear-gradient(#000 0 6px, transparent 6px 8px);
+}
+.grid3 {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 65px;
+  transform: perspective(90px) rotateX(48deg) scale(1.6);
+  background-color: #271248;
+  background-image:
+    linear-gradient(#c477ff77 1px, transparent 1px),
+    linear-gradient(90deg, #c477ff77 1px, transparent 1px);
+  background-size: 15px 9px;
+}
+.crt b,
+.crt span {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.crt b {
+  top: 52px;
+  color: white;
+  font: bold 60px/1 monospace;
+  letter-spacing: -5px;
+  text-shadow: 3px 4px #301136;
+}
+.crt span {
+  bottom: 17px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  background: #180d38;
+  margin: auto;
+  width: 135px;
+  padding: 4px;
+}
+.controls3 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 6px 21px;
+  color: #453357;
+}
+.controls3 b {
+  font: 900 15px monospace;
+  margin-right: auto;
+}
+.controls3 span {
+  font-size: 10px;
+}
+.controls3 i {
+  width: 17px;
+  height: 17px;
+  background: #e7d6f0;
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 2px #68547c;
+}
+.controls3 em,
+.baseunit em {
+  height: 6px;
+  width: 14px;
+  background: var(--signal);
+  box-shadow: 0 0 7px var(--signal);
+  border: 1px solid #302440;
+}
+.baseunit em {
+  position: absolute;
+  top: 42px;
+  right: 22px;
+}
+.grille3 {
+  inset: 18px auto auto 20px;
+  width: 100px;
+  height: 32px;
+}
+.drive3 {
+  position: absolute;
+  right: 22px;
+  top: 14px;
+  background: #493d5e;
+  padding: 5px;
+  width: 150px;
+  border-radius: 3px;
+}
+.drive3 i {
+  display: block;
+  height: 8px;
+  background: #110f22;
+}
+.neck,
+.keyboard,
+.backpack {
+  --face: #9386b6;
+  --side: #6f5e98;
+  --top: #b69ec9;
+}
+.key3 {
+  --face: #ac99c0;
+  --top: #eee1f0;
+  --side: #9485af;
+}
+.accent3 {
+  --top: #ff96b3;
+  --face: #db527f;
+}
+.space3 {
+  --top: #ac9ada;
+  --face: #74519c;
+}
+.pressed3 {
+  --top: var(--signal);
+  --face: var(--signal);
+}
+.mouse3 .top3 {
+  background:
+    linear-gradient(90deg, transparent 48%, #847598 48% 52%, transparent 52%)
+      top/100% 40% no-repeat,
+    linear-gradient(#fff1f4, #dacbea);
+}
+@media (max-width: 900px) {
+  .terminal .cvActions {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .consoleNav button {
+    padding: 8px;
+    gap: 5px;
+  }
+  .machineTools {
+    font-size: 10px;
+  }
+  .consoleGrid {
+    min-height: 0;
+    padding: 60px 0;
+  }
+}
+@media (max-width: 740px) {
+  .consoleNav {
+    overflow-x: auto;
+  }
+  .consoleNav button {
+    font-size: clamp(10px,3.2vw,13px);padding-inline:4px;
+  }
+  .consoleNav span {
+    display: none;
+  }
+  .consoleGrid {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 16px 0 48px;
+    gap: 25px;
+  }
+  .stage3 {
+    height: min(80vw, 380px);
+  }
+  .terminalText {
+    padding-top: 10px;
+  }
+  .ink main .cv .terminal h1 {
+    font-size: 13.5vw;
+  }
+  .machineTools {
+    gap: 8px;
+  }
+  .terminal .cvActions a:first-child {
+    padding: 12px;
+  }
+  .machineTools span {
+    max-width: 60%;
+  }
+}
