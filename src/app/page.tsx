@@ -1,80 +1,85 @@
-import dynamic from "next/dynamic";
-import { Suspense } from "react";
-
-import { HistoryStatsSection } from "@/components/sections/history-stats-section";
-import { PersonalProductsSection } from "@/components/sections/personal-products-section";
-import { JsonLd } from "@/components/shared/json-ld";
-import { personalProducts } from "@/config/projects";
-import { seoConfig } from "@/config/seo";
+import { Sculpture } from "./studio";
+import { portfolioProjects } from "@/config/projects";
+import { siteConfig } from "@/lib/config/site";
 import { getProjectImage } from "@/lib/projects/images";
-import { getPersonalProductsItemListSchema } from "@/lib/seo/schema";
+import Image from "next/image";
 
-export const revalidate = 3600;
-
-const HeroSection = dynamic(() =>
-  import("@/components/sections/hero-section").then((mod) => mod.HeroSection),
-);
-const FeaturesGridSection = dynamic(() =>
-  import("@/components/sections/features-grid-section").then(
-    (mod) => mod.FeaturesGridSection,
-  ),
-);
-const PricingLandingSection = dynamic(() =>
-  import("@/components/sections/pricing-landing-section").then(
-    (mod) => mod.PricingLandingSection,
-  ),
-);
-const FaqSection = dynamic(() =>
-  import("@/components/sections/faq-section").then((mod) => mod.FaqSection),
-);
-const ContactCta = dynamic(() =>
-  import("@/components/sections/contact-cta").then((mod) => mod.ContactCta),
-);
-
-function SectionSkeleton() {
-  return (
-    <section className="container-safe py-16">
-      <div className="w-full">
-        <div className="glass h-36 animate-pulse rounded-2xl" />
-      </div>
-    </section>
-  );
-}
-
-export default function HomePage() {
-  const itemList = getPersonalProductsItemListSchema(
-    personalProducts.map((project) => ({
-      title: project.title,
-      description: project.summary,
-      url: `${seoConfig.siteUrl}/projects/${project.slug}`,
-      image: getProjectImage(project.slug),
-    })),
-  );
-
+export default function Home() {
   return (
     <>
-      <JsonLd data={itemList} />
-      <Suspense fallback={<SectionSkeleton />}>
-        <HeroSection />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton />}>
-        <FeaturesGridSection />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton />}>
-        <PersonalProductsSection />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton />}>
-        <HistoryStatsSection />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton />}>
-        <PricingLandingSection />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton />}>
-        <FaqSection />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton />}>
-        <ContactCta />
-      </Suspense>
+      <section className="intro">
+        <div className="bio">
+          <small>FULL STACK DEVELOPER &nbsp; / &nbsp; MOHALI, IN</small>
+          <h1>
+            Neeraj
+            <br />
+            Singh <em>Rajput</em>
+          </h1>
+          <p>
+            I build web and mobile apps, from the first React screen to the
+            Node.js services behind it.
+          </p>
+          <div>
+            <a href="#work">Explore work ↓</a>
+            <a href={siteConfig.contact.resume}>Résumé ↗</a>
+          </div>
+        </div>
+        <Sculpture />
+      </section>
+      <section className="gallery" id="work">
+        <small>01 &nbsp; / &nbsp; PORTFOLIO</small>
+        <h2>
+          Selected <em>work</em>
+        </h2>
+        <div>
+          {[
+            "pawcare",
+            "condominium-portal",
+            "tattoo-generation-platform",
+            "book-my-cold-store",
+          ].map((slug, i) => {
+            const project = portfolioProjects.find((p) => p.slug === slug)!;
+            return (
+              <a key={slug} href={"/projects/" + slug}>
+                <div>
+                  <Image
+                    fill
+                    sizes="(max-width:760px) 90vw, 42vw"
+                    src={getProjectImage(slug)!}
+                    alt={project.title + " interface"}
+                  />
+                </div>
+                <small>
+                  0{i + 1} / {project.company}
+                </small>
+                <h3>{project.title} ↗</h3>
+                <p>{project.summary}</p>
+              </a>
+            );
+          })}
+        </div>
+        <a className="all" href="/projects">
+          All projects ({portfolioProjects.length}) ↗
+        </a>
+      </section>
+      <section className="craft">
+        <small>02 &nbsp; / &nbsp; EXPERTISE</small>
+        <h2>
+          What I <em>do</em>
+        </h2>
+        {siteConfig.services.slice(0, 4).map((s) => (
+          <details key={s.title}>
+            <summary>{s.title}</summary>
+            <p>{s.description}</p>
+          </details>
+        ))}
+        <a className="all" href="/about">
+          More about me ↗
+        </a>{" "}
+        <a className="all" href="/pricing">
+          Pricing ↗
+        </a>
+      </section>
     </>
   );
 }

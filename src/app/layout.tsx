@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
 import "./globals.css";
+import { Frame } from "./studio";
 
 import { JsonLd } from "@/components/shared/json-ld";
 import { seoConfig } from "@/config/seo";
-import { SiteBackground } from "@/components/layout/site-background";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+
 import { AppProviders } from "@/components/providers/app-providers";
 import { siteConfig } from "@/lib/config/site";
 import { getOrganizationSchema, getWebsiteSchema } from "@/lib/seo/schema";
@@ -47,22 +46,19 @@ export default function RootLayout({
     <html className="dark" lang="en" suppressHydrationWarning>
       <head>
         <meta name="google-adsense-account" content="ca-pub-4634994555998964" />
-  <Script
-    async
-    src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4634994555998964"
-    crossOrigin="anonymous"
-    strategy="afterInteractive"
-  />
-</head>
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4634994555998964"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
+      </head>
       <body className={inter.className}>
         <AppProviders>
-          <SiteBackground />
           <div className="relative min-h-screen">
             <JsonLd data={getOrganizationSchema()} />
             <JsonLd data={getWebsiteSchema()} />
-            <SiteHeader />
-            <main>{children}</main>
-            <SiteFooter />
+            <Frame>{children}</Frame>
           </div>
         </AppProviders>
       </body>

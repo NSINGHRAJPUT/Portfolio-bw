@@ -2,7 +2,9 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --font-sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans:
+    "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
 
   --text-xs: 0.75rem;
@@ -39,11 +41,35 @@
   --danger: #ff6b7a;
   --info: #56a5ff;
 
-  --gradient-hero: radial-gradient(900px 500px at 20% -10%, rgb(0 212 255 / 18%), transparent 55%),
-    radial-gradient(700px 400px at 85% 10%, rgb(14 165 233 / 12%), transparent 55%),
-    radial-gradient(600px 380px at 60% 100%, rgb(34 211 238 / 8%), transparent 55%);
-  --gradient-primary: linear-gradient(135deg, #67e8f9 0%, #00d4ff 40%, #0099cc 70%, #38bdf8 100%);
-  --gradient-accent: linear-gradient(135deg, #38bdf8 0%, #00d4ff 50%, #06b6d4 120%);
+  --gradient-hero:
+    radial-gradient(
+      900px 500px at 20% -10%,
+      rgb(0 212 255 / 18%),
+      transparent 55%
+    ),
+    radial-gradient(
+      700px 400px at 85% 10%,
+      rgb(14 165 233 / 12%),
+      transparent 55%
+    ),
+    radial-gradient(
+      600px 380px at 60% 100%,
+      rgb(34 211 238 / 8%),
+      transparent 55%
+    );
+  --gradient-primary: linear-gradient(
+    135deg,
+    #67e8f9 0%,
+    #00d4ff 40%,
+    #0099cc 70%,
+    #38bdf8 100%
+  );
+  --gradient-accent: linear-gradient(
+    135deg,
+    #38bdf8 0%,
+    #00d4ff 50%,
+    #06b6d4 120%
+  );
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
@@ -55,7 +81,8 @@
   --shadow-sm: 0 4px 14px rgb(0 0 0 / 20%);
   --shadow-md: 0 10px 30px rgb(0 0 0 / 28%);
   --shadow-lg: 0 20px 50px rgb(0 0 0 / 35%);
-  --shadow-glow: 0 0 0 1px rgba(0 212 255 / 0.4), 0 0 48px rgba(0 212 255 / 0.25),
+  --shadow-glow:
+    0 0 0 1px rgba(0 212 255 / 0.4), 0 0 48px rgba(0 212 255 / 0.25),
     0 0 80px rgba(0 212 255 / 0.1), 0 16px 40px rgba(0 0 0 / 0.5);
 
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -129,7 +156,9 @@ body {
   height: 3px;
   border-radius: 9999px;
   background: linear-gradient(90deg, transparent, var(--primary), transparent);
-  box-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary);
+  box-shadow:
+    0 0 20px var(--primary),
+    0 0 40px var(--primary);
   opacity: 0.9;
 }
 
@@ -269,4 +298,382 @@ body {
 
 .gradient-accent {
   background-image: var(--gradient-accent);
+}
+
+/* Portfolio / Copper */
+.folio {
+  --rust: #be390e;
+  --line: #211e192e;
+  --pad: 6vw;
+  overflow: clip;
+}
+.paper,
+.mast {
+  background: #f6f3ec;
+  color: #201f1b;
+}
+.ink {
+  --bg: #191815;
+  --primary: #ff915a;
+  --accent: #ff915a;
+  --fg-muted: #e8c4ae;
+  --border: #ffffff32;
+  --gradient-primary: linear-gradient(110deg, #ffa974, #ef7032);
+  background: #191815;
+}
+.ink main {
+  min-height: 64vh;
+}
+.ink :is(.glass, .cyber-card) {
+  background: #24221f;
+  border: 1px solid #ffffff25;
+  box-shadow: none;
+}
+.ink main :is(.text-cyan-400, .text-cyan-300, .text-sky-400) {
+  color: #ffac79;
+}
+.mast,
+.mast nav,
+.mark,
+.bio > div,
+.end div,
+.object figcaption {
+  display: flex;
+  align-items: center;
+}
+.mast {
+  position: relative;
+  z-index: 5;
+  padding: 20px var(--pad);
+  justify-content: space-between;
+  border-bottom: 1px solid #211e192e;
+  font-size: 15px;
+  font-weight: 500;
+}
+.mark {
+  font-size: 26px;
+  letter-spacing: -2px;
+  font-weight: 800;
+  gap: 9px;
+}
+.mark i {
+  font: normal 44px/1 Arial;
+  color: #d2410d;
+  transition: transform 0.7s;
+}
+.mark:hover i {
+  transform: rotate(120deg);
+}
+.mast nav {
+  gap: 3vw;
+}
+.mast nav a:hover,
+.mast [aria-current],
+.bio a:hover,
+.gallery a:hover h3,
+.all:hover {
+  color: var(--rust);
+}
+.talk,
+.bio a:first-child,
+.all {
+  display: inline-block;
+  border: 1px solid;
+  border-radius: 40px;
+  padding: 12px 22px;
+  transition: 0.3s;
+}
+.toggle {
+  display: none;
+}
+.intro {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: center;
+  min-height: calc(100svh - 90px);
+  padding: 4vw var(--pad);
+  position: relative;
+}
+.bio {
+  z-index: 1;
+  animation: arrive 0.85s ease-out;
+}
+.folio
+  :is(.paper small, .intro small, .gallery small, .craft small, .end small),
+.object figcaption {
+  font: 12px/1.6 monospace;
+  letter-spacing: 0.08em;
+}
+.bio small:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #e34c16;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+.bio h1,
+.paper h2,
+.pitch {
+  font-size: 8.4vw;
+  letter-spacing: -0.085em;
+  line-height: 0.98;
+  font-weight: 550;
+  margin: 2.5vw 0;
+}
+.paper em,
+.pitch em {
+  font:
+    italic 1.06em/0.94 Georgia,
+    serif;
+  letter-spacing: -0.075em;
+  color: var(--rust);
+}
+.bio p,
+.gallery p,
+.craft p {
+  font-size: clamp(16px, 1.35vw, 24px);
+  max-width: 26em;
+  color: #58554d;
+  line-height: 1.55;
+}
+.bio > div {
+  gap: 28px;
+  margin-top: 32px;
+  font-weight: 500;
+}
+.bio a:first-child,
+.talk:hover,
+.all:hover {
+  background: #201f1b;
+  color: white;
+  border-color: transparent;
+}
+.bio a:first-child:hover {
+  background: var(--rust);
+}
+.object {
+  width: 112%;
+  margin-left: -6%;
+  position: relative;
+}
+.object canvas {
+  width: 100%;
+  position: relative;
+  animation: arrive 1s ease-out;
+}
+.object:before {
+  content: "";
+  position: absolute;
+  bottom: 3%;
+  left: 18%;
+  width: 64%;
+  height: 6%;
+  background: radial-gradient(ellipse, #6d362c38, transparent 68%);
+  filter: blur(8px);
+}
+.object figcaption {
+  justify-content: center;
+  gap: 24px;
+  color: #68574a;
+}
+.object button,
+.toggle,
+summary {
+  cursor: pointer;
+}
+.object button {
+  border: 1px solid #998f82;
+  border-radius: 20px;
+  padding: 4px 12px;
+}
+.gallery,
+.craft,
+.end {
+  padding: 7vw var(--pad);
+  border-top: 1px solid var(--line);
+}
+.paper h2,
+.pitch {
+  font-size: 6.8vw;
+  margin-bottom: 5vw;
+}
+.gallery > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5vw 3vw;
+}
+.gallery a div {
+  aspect-ratio: 2.2;
+  position: relative;
+  overflow: hidden;
+  background: #e2dbce;
+  margin-bottom: 20px;
+}
+.gallery img {
+  object-fit: contain;
+  object-position: top;
+  transition: transform 0.75s;
+}
+.gallery a:hover img {
+  transform: scale(1.05);
+}
+.gallery h3,
+.craft summary {
+  font-size: clamp(23px, 2.3vw, 52px);
+  letter-spacing: -0.05em;
+  font-weight: 500;
+  margin: 8px 0;
+}
+.gallery p,
+.craft p {
+  font-size: 17px;
+  max-width: 55ch;
+}
+.all {
+  margin: 40px 10px 0 0;
+}
+.craft details {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.craft summary {
+  list-style: none;
+}
+.craft summary:after {
+  content: "+";
+  float: right;
+  color: var(--rust);
+}
+.craft [open] summary:after {
+  content: "−";
+}
+.end {
+  background: #201f1b;
+  color: #f6f3ec;
+}
+.pitch {
+  display: block;
+}
+.end .pitch em,
+.end a:hover {
+  color: #ff8956;
+}
+.end div {
+  gap: 20px;
+  flex-wrap: wrap;
+  border-top: 1px solid #ffffff40;
+  padding-top: 32px;
+  font-size: 14px;
+}
+.end div a:first-child {
+  margin-right: auto;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+@supports (animation-timeline: view()) {
+  .gallery > div > a,
+  .craft details {
+    animation: arrive linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+@media (max-width: 760px) {
+  .mast {
+    padding-block: 14px;
+    gap: 16px;
+    font-size: 14px;
+  }
+  .mast nav {
+    display: none;
+  }
+  .mast nav[data-open="true"] {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #f6f3ec;
+    padding: 24px 6vw;
+    font-size: 24px;
+    border-bottom: 1px solid;
+  }
+  .talk {
+    margin-left: auto;
+    padding: 9px 15px;
+  }
+  .toggle {
+    display: block;
+  }
+  .intro,
+  .gallery > div {
+    display: block;
+  }
+  .intro {
+    padding-block: 54px 28px;
+    min-height: auto;
+  }
+  .bio h1 {
+    font-size: 15vw;
+    margin: 24px 0;
+  }
+  .bio small,
+  .gallery small {
+    font-size: 10px !important;
+  }
+  .object {
+    max-width: 500px;
+    margin: 15px auto;
+    width: 100%;
+  }
+  .paper h2,
+  .pitch {
+    font-size: 11vw;
+    margin: 22px 0 36px;
+  }
+  .gallery > div > a {
+    display: block;
+    margin-bottom: 40px;
+  }
+  .gallery,
+  .craft,
+  .end {
+    padding-block: 55px;
+  }
+  .all {
+    margin-top: 14px;
+  }
+  .end div a:first-child {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folio * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.ink main .container-safe {
+  padding-inline: var(--pad);
+}
+.ink main h1 {
+  letter-spacing: -0.065em;
+  color: #f6f3ec;
+  text-wrap: balance;
+}
+.ink main h2 {
+  letter-spacing: -0.045em;
+}
+.ink main .cyber-card canvas {
+  filter: hue-rotate(185deg) saturate(.75);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.paper) { scroll-behavior: smooth; }
 }
