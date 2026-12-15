@@ -1,7 +1,10 @@
 import * as T from "three";
-import { district, spots } from "./harbor";
+import { district } from "./harbor";
+import { traveler } from "./resume/trek";
 export type Tour = {
   stop: number;
+  orbit: number;
+  rise: number;
   still: boolean;
   night: boolean;
   x: number;
@@ -9,7 +12,7 @@ export type Tour = {
 };
 export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
   const scene = new T.Scene(),
-    camera = new T.OrthographicCamera(-8, 8, 8, -8, 0.1, 130),
+    camera = new T.PerspectiveCamera(45, 1, 0.15, 150),
     root = canvas.parentElement!;
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
   const renderer = gl
@@ -20,23 +23,48 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     sun = new T.DirectionalLight(0xffefcd, 2.18);
   sun.position.set(-4, 8, 5);
   scene.add(sky, sun);
-  const cache = new Map<number, ReturnType<typeof district>>();
-  function get(id: number) {
-    if (!cache.has(id))
-      cache.set(
-        id,
-        district(id, () => wake()),
-      );
-    return cache.get(id)!;
-  }
-  const pins = Array.from(root.querySelectorAll<HTMLElement>(".borough"));
+
   const V = T.Vector3,
-    probe = new V(),
     unit = new V(),
-    fog = new T.Fog(0xffffff, 90, 125);
-  let current = 0,
-    requested = 0,
-    start = 0,
+    probe = new V(),
+    fog = new T.Fog(0xffefcf, 14, 33);
+  scene.fog = fog;
+  // x, floor, z, scale, camera target above floor, heading, elevation, distance
+  const sites = [
+    [0, 0, 0, 1, 1.83, 0.38, 0.55, 22],
+    [-4.13, 1.18, 1.97, 0.4, 0.69, 0.39, 0.39, 6.45],
+    [0, 4.91, -2.53, 0.356, 0.65, 0.55, 0.42, 6.55],
+    [0, 1.16, 1.97, 0.354, 0.82, -0.23, 0.38, 6.8],
+    [4.17, 1.15, 1.97, 0.367, 0.72, -0.4, 0.41, 6.68],
+    [-4.2, 4.16, -2.69, 0.53, 0.26, 0.38, 0.43, 7.56],
+    [4.19, 3.78, -3.14, 0.36, 0.49, -0.48, 0.34, 7.46],
+  ];
+  const districts = sites.map(([x, y, z, scale], i) => {
+    const area = district(i, wake);
+    area.group.position.set(x, y, z);
+    area.group.scale.setScalar(scale);
+    scene.add(area.group);
+    return area;
+  });
+  const targets = sites.map(
+    ([x, y, z, , , , ,], i) => new V(x, y + sites[i][4], z),
+  );
+  const guide = traveler();
+  scene.add(guide.body);
+  function landing(i: number) {
+    const { hero, group } = districts[i];
+    return i === 0
+      ? new V(3.8 * Math.sin(0.45 * t), 1.14, 5.95)
+      : new V(...hero).multiplyScalar(group.scale.x).add(group.position);
+  }
+  const sizes = districts.map(({ size, group }) => size * group.scale.x);
+  const pins = Array.from(root.querySelectorAll<HTMLElement>(".borough"));
+  const aim = targets[0].clone(),
+    from = aim.clone(),
+    launch = new V();
+  let active = 0,
+    start = -1,
+    duration = 1,
     t = 0,
     raf = 0,
     prev = 0,
@@ -44,10 +72,27 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     h = 1,
     visible = true,
     dead = false,
-    yaw = 0,
-    tilt = 0,
     dirty = true;
-  scene.add(get(0).group);
+  let yaw = 0.38,
+    pitch = 0.55,
+    range = 22,
+    ox = 0.216,
+    oy = 0,
+    lens = 45,
+    bank = 0;
+  let sy = yaw,
+    sp = pitch,
+    sr = range,
+    sx = ox,
+    sv = oy,
+    sf = lens,
+    sb = 0,
+    ss = sizes[0],
+    journey = 0;
+  const mix = T.MathUtils.lerp,
+    turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+  guide.body.position.copy(landing(0));
+  guide.body.scale.setScalar(ss);
   function resize() {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
@@ -70,73 +115,125 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
     const dt = Math.min(0.1, (now - prev) / 1000);
     prev = now;
     if (!state.still) t += dt;
-    if (state.stop !== requested) {
-      requested = state.stop;
+
+    const mobile = w < 760;
+    if (state.stop !== active) {
+      sy = yaw;
+      sp = pitch;
+      sr = range;
+      sx = ox;
+      sv = oy;
+      sf = lens;
+      sb = bank;
+      from.copy(aim);
+      launch.copy(guide.body.position);
+      ss = guide.body.scale.x;
+      active = state.stop;
+      journey = aim.distanceTo(targets[active]);
+      duration = 1740 + journey * 78;
       start = now;
-      get(requested);
     }
-    const p = state.still || !start ? 1 : Math.min(1, (now - start) / 1250);
-    if (current !== requested && p >= 0.38) {
-      scene.remove(get(current).group);
-      current = requested;
-      scene.add(get(current).group);
-    }
-    const exit = p < 0.38,
-      zoom = exit
-        ? T.MathUtils.smoothstep(p, 0, 0.38)
-        : 1 - T.MathUtils.smoothstep(p, 0.38, 1);
-    canvas.style.opacity = String(1 - zoom ** 7);
-    const mobile = w < 760,
-      city = current === 0;
-    const base = [17.4, 11.8, 10.4, 11.6, 11.6, 8.15, 11.7][current];
-    const span = mobile
-      ? Math.max(base * 1.03, (base * 0.78 * w) / (h * 0.43))
-      : Math.max(base / 0.536, (base * 0.84 * w) / (h * 0.745));
-    const full = span * (exit ? 1 - 0.66 * zoom : 1 + 0.27 * zoom);
-    const x = mobile ? 0.5 : 0.716,
-      y = mobile ? 0.32 : 0.505;
-    camera.left = -x * full;
-    camera.right = (1 - x) * full;
-    camera.top = (y * full * h) / w;
-    camera.bottom = (-(1 - y) * full * h) / w;
-    camera.updateProjectionMatrix();
-    yaw += ((state.still ? 0 : state.x * 0.26) - yaw) * 0.11;
-    tilt += ((state.still ? 0 : state.y * 0.115) - tilt) * 0.12;
+    const p =
+      state.still || start < 0 ? 1 : Math.min(1, (now - start) / duration);
+    const u = p * p * (3 - 2 * p),
+      arc = Math.sin(Math.PI * u),
+      approach = active !== 0;
+    const site = sites[active],
+      damp = state.still ? 1 : 1 - Math.exp(-dt * 7);
     const heading =
-      [0.47, 0.42, 0.48, 0.27, 0.32, 0.51, 0.39][current] +
-      yaw +
-      (state.still ? 0 : 0.052 * Math.sin(t * 0.37)) +
-      (exit ? 0.29 : -1.13) * zoom;
-    const elevation =
-      [0.51, 0.39, 0.43, 0.29, 0.37, 0.43, 0.34][current] + tilt + zoom * 0.14;
-    const aim = new V(
-      0,
-      [1.45, 1.67, 1.86, 2.28, 1.97, 0.36, 1.63][current],
-      0,
+      site[5] +
+      state.orbit +
+      (state.still ? 0 : state.x * 0.18 + 0.035 * Math.sin(t * 0.31));
+    const elevation = T.MathUtils.clamp(
+      site[6] + state.rise + (state.still ? 0 : state.y * 0.11),
+      0.22,
+      1.21,
     );
-    if (city && exit && requested > 0)
-      aim.lerp(probe.set(...spots[requested - 1]), zoom);
-    const d = 35 * Math.cos(elevation);
+    const distance =
+      site[7] * Math.max(1, mobile ? 1 : ((approach ? 1.21 : 1.58) * h) / w);
+    const angle = mobile
+      ? T.MathUtils.radToDeg(
+          2 * Math.atan(Math.max(0.84, ((approach ? 0.394 : 0.47) * h) / w)),
+        )
+      : approach
+        ? 47
+        : 46;
+    const dx = mobile ? 0 : approach ? 0.181 : 0.214,
+      dy = mobile ? -0.19 : 0;
+    if (p < 1) {
+      const side = targets[active].x < from.x ? -1 : 1;
+      aim.lerpVectors(from, targets[active], u);
+      aim.y += arc * (1.52 + journey * 0.175);
+      aim.z += arc * 1.14;
+      yaw = sy + turn(heading - sy) * u + arc * 0.62 * side;
+      pitch = mix(sp, elevation, u) + arc * 0.29;
+      range = mix(sr, distance, u) + arc * (journey * 0.63 + 1.2);
+      lens = mix(sf, angle, u) + arc * 5;
+      ox = mix(sx, dx, u) * (1 - arc);
+      oy = mix(sv, dy, u) * (1 - arc);
+      bank = sb * (1 - u) + 0.069 * side * Math.sin(u * 2 * Math.PI);
+    } else {
+      aim.copy(targets[active]);
+      yaw += turn(heading - yaw) * damp;
+      pitch = mix(pitch, elevation, damp);
+      range = distance;
+      lens = angle;
+      ox = dx;
+      oy = dy;
+      bank = 0;
+    }
+    const flying = p < 0.86;
+    if (root.dataset.travel !== String(flying))
+      root.dataset.travel = String(flying);
+    const d = range * Math.cos(pitch);
     camera.position
-      .set(
-        d * Math.sin(heading),
-        35 * Math.sin(elevation),
-        d * Math.cos(heading),
-      )
+      .set(d * Math.sin(yaw), range * Math.sin(pitch), d * Math.cos(yaw))
       .add(aim);
     camera.lookAt(aim);
-    camera.rotateZ(0.068 * zoom);
+    camera.rotateZ(bank);
+    camera.fov = lens;
+    camera.setViewOffset(w, h, -ox * w, -oy * h, w, h);
     camera.updateMatrixWorld();
-    sun.intensity = state.night ? 1.58 : 2.18;
+    sun.intensity = state.night ? 1.48 : 2.18;
     sky.color.set(state.night ? 0x91a4ff : 0xfff8ee);
-    if (city)
-      pins.forEach((el, i) => {
-        probe.set(...spots[i]).project(camera);
-        el.style.visibility = zoom > 0.12 ? "hidden" : "visible";
-        el.style.left = (probe.x + 1) * 50 + "%";
-        el.style.top = (1 - probe.y) * 50 + "%";
-      });
-    get(current).tick(t, state.still, zoom, state.night);
+    fog.color.set(state.night ? 0x303855 : 0xf6efda);
+    fog.near = range + 1;
+    fog.far = range + 16;
+    districts.forEach((s) => s.tick(t, state.night));
+    const foot = landing(active),
+      hero = guide.body;
+    hero.position.lerpVectors(launch, foot, u);
+    hero.position.y += arc * (3.1 + journey * 0.36);
+    hero.rotation.y = yaw + arc * 2.44;
+    hero.scale.setScalar(mix(ss, sizes[active], u) + arc * 0.24);
+    guide.pose(t, 0, 0, arc, 0, !state.still && p === 1);
+    const used: number[][] = [];
+    pins.forEach((el, i) => {
+      const n = i + 1;
+      probe.copy(targets[n]);
+      probe.y += [0.94, 1, 0.99, 1.12, 1.05, 1.15][i];
+      probe.project(camera);
+      const x = (1 + probe.x) * w * 0.5,
+        y = (1 - probe.y) * h * 0.5;
+      const on =
+        !flying &&
+        n !== active &&
+        probe.z < 1 &&
+        x > w * (mobile ? 0.06 : 0.43) &&
+        x < w * (mobile ? 0.94 : 0.953) &&
+        y > (mobile ? 94 : 99) &&
+        y < h * (mobile ? 0.48 : 0.79) &&
+        !used.some(
+          ([a, b]) =>
+            Math.abs(a - x) < (mobile ? 33 : 94) && Math.abs(b - y) < 40,
+        );
+      el.style.visibility = on ? "visible" : "hidden";
+      if (on) {
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        used.push([x, y]);
+      }
+    });
     if (renderer) renderer.render(scene, camera);
     else if (cpu) drawTriangles(cpu);
     if (state.still) {
@@ -165,15 +262,13 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
       cancelAnimationFrame(raf);
       observer.disconnect();
       io.disconnect();
-      cache.forEach(({ group }) =>
-        group.traverse((o) => {
-          if (o instanceof T.Mesh) {
-            o.geometry.dispose();
-            o.material.map?.dispose();
-            o.material.dispose();
-          }
-        }),
-      );
+      scene.traverse((o) => {
+        if (o instanceof T.Mesh) {
+          o.geometry.dispose();
+          o.material.map?.dispose();
+          o.material.dispose();
+        }
+      });
       renderer?.dispose();
     },
   };
@@ -228,7 +323,7 @@ export function mountCity(canvas: HTMLCanvasElement, state: Tour) {
           Math.max(tl.z, tr.z, bl.z) < 1
         )
           faces.push([
-            1.5 * (tr.z + bl.z) - 0.005,
+            1.5 * (tr.z + bl.z) - 0.00008,
             o.material.map.image,
             tl.x,
             -tl.y,

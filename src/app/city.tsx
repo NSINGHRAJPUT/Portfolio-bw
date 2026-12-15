@@ -99,7 +99,15 @@ export function City({
 }) {
   const stage = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
-    world = useRef<Tour>({ stop: 0, still: false, night: false, x: 0, y: 0 }),
+    world = useRef<Tour>({
+      stop: 0,
+      orbit: 0,
+      rise: 0,
+      still: false,
+      night: false,
+      x: 0,
+      y: 0,
+    }),
     wake = useRef(() => {});
   const [active, set] = useState(0),
     [menu, open] = useState(false),
@@ -108,8 +116,13 @@ export function City({
     [failed, fail] = useState(false),
     [audio, sound] = useState(false);
   const audioCtx = useRef<AudioContext | null>(null);
+  const drag = useRef<{ x: number; y: number; a: number; b: number } | null>(
+    null,
+  );
   const stop = stops[active];
   function go(i: number) {
+    world.current.orbit = world.current.rise = 0;
+    wake.current();
     const el = stage.current;
     if (!el) return;
     const range = el.offsetHeight - el.firstElementChild!.clientHeight;
@@ -131,6 +144,7 @@ export function City({
         Math.max(0, Math.round((-rect.top * 6) / (rect.height - height))),
       );
       if (world.current.stop !== index) {
+        world.current.orbit = world.current.rise = 0;
         world.current.stop = index;
         set(index);
         open(false);
@@ -216,7 +230,7 @@ export function City({
           world.current.y = e.clientY / innerHeight - 0.5;
         }}
       >
-        <div className="panorama" key={"sky" + active} aria-hidden="true">
+        <div className="panorama" aria-hidden="true">
           <i />
           <b />
           <b />
@@ -229,12 +243,38 @@ export function City({
           ref={canvas}
           aria-label="Interactive miniature waterfront city"
         />
+        <div
+          className="orbitCity"
+          aria-label="Drag to orbit the city"
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = {
+              x: e.clientX,
+              y: e.clientY,
+              a: world.current.orbit,
+              b: world.current.rise,
+            };
+          }}
+          onPointerMove={(e) => {
+            const origin = drag.current;
+            if (!origin) return;
+            world.current.orbit = origin.a + (origin.x - e.clientX) * 0.009;
+            if (e.pointerType !== "touch")
+              world.current.rise = Math.max(
+                -0.22,
+                Math.min(0.68, origin.b + (e.clientY - origin.y) * 0.006),
+              );
+            wake.current();
+          }}
+          onLostPointerCapture={() => (drag.current = null)}
+        />
         {stops.slice(1).map(([label], i) => {
           const Icon = icons[i + 1];
           return (
             <button
               className="borough"
-              hidden={!!active || !ready}
+              hidden={!ready}
               key={label}
               aria-label={"Enter " + label}
               onClick={() => go(i + 1)}
@@ -277,7 +317,7 @@ export function City({
             {menu ? <X /> : <Menu />}
           </button>
         </header>
-        <div key={"portal" + active} className="portal10" aria-hidden="true" />
+
         <div className="cityCopy" key={active} aria-live="polite">
           <small>
             <i />
@@ -374,7 +414,7 @@ export function City({
             })}
           </div>
           <div className="travelCity">
-            <small>Scroll to travel</small>
+            <small>Drag to orbit · Scroll to travel</small>
             <button
               aria-label="Previous destination"
               onClick={() => go(active - 1)}

@@ -792,3 +792,66 @@
     padding-inline: 7px;
   }
 }
+.cityStage[data-stop]:not([data-night="true"]) {
+  --text: #102f3b;
+  --accent: #ad3d23;
+  --bg: #ffefd0;
+  --sky: #9ddbe6;
+  --paper: #fff8e5;
+}
+.cityStage[data-stop="6"]:not([data-night="true"]) {
+  --sky: #f6ac7b;
+  --bg: #ffe2a4;
+}
+.cityStage:before {
+  display: none;
+}
+.cityStage canvas {
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #0001 33%, #000 51%),
+    linear-gradient(transparent 0%, #000 21%, #000 74%, transparent 93%);
+  mask-composite: intersect;
+}
+.cityStage[data-travel="true"] canvas {
+  mask-image: none;
+}
+.orbitCity {
+  position: absolute;
+  inset: 11% 0 12% 40%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.orbitCity:active {
+  cursor: grabbing;
+}
+.cityStage[data-travel="true"] .cityCopy {
+  opacity: 0;
+  pointer-events: none;
+}
+.cityStage[data-travel="true"] .cityActions {
+  pointer-events: none;
+}
+.cityCopy {
+  transition: opacity 0.28s;
+}
+.cityStage[data-travel="true"] .transit {
+  opacity: 0.85;
+}
+.cityStage[data-travel="true"] header {
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  padding: 0 2%;
+  border-radius: 0 0 22px 22px;
+}
+@media (max-width: 759px) {
+  .cityStage canvas {
+    mask-image: linear-gradient(
+      transparent 0%,
+      #000 14%,
+      black 43%,
+      transparent 55%
+    );
+  }
+  .orbitCity {
+    inset: 10% 0 46%;
+  }
+}

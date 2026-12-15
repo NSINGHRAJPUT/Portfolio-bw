@@ -1,6 +1,6 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { traveler } from "./resume/trek";
+
 import { buildIsland } from "./resume/landmarks";
 
 type XYZ = [number, number, number];
@@ -18,14 +18,6 @@ const cream = 0xfff1ca,
   ink = 0x23233c;
 const tau = Math.PI * 2,
   V = T.Vector3;
-export const spots: XYZ[] = [
-  [-4, 2.45, 1.6],
-  [0.1, 5.42, -2.4],
-  [0.4, 2.9, 1.9],
-  [4.4, 2.45, 1.6],
-  [-4.5, 3, -3.7],
-  [4.3, 3.8, -3.2],
-];
 export function district(id: number, onTexture: () => void) {
   const group = new T.Group(),
     parts: T.BufferGeometry[] = [],
@@ -259,9 +251,6 @@ export function district(id: number, onTexture: () => void) {
     sign("NSRGFX", 0, 3.81, -1.172, 3.4, 1.01, "#133447", "#fff4c8");
     for (let k = 0; k < 7; k++)
       box(-1.18 + k * 0.39, 2.02, -1.29, 0.086, 2.07, 0.16, cream);
-    box(0, 4.94, -2.57, 1.68, 0.7, 1.57, cream);
-    cyl(0, 5.99, -2.59, 0.04, 0.083, 1.67, red);
-    ball(0, 6.84, -2.59, 0.12, 0.12, 0.12, gold);
     tower(4.19, -3.14, 2.2, 2.51, 3.24, 0xffac5e);
     for (let i = 0; i < 3; i++) tree(3.24 + i * 0.81, -1.47, 1.23);
     // Terminal and control tower.
@@ -271,52 +260,67 @@ export function district(id: number, onTexture: () => void) {
     cyl(-4.63, 1.78, -3.05, 0.29, 0.4, 2.7, cream);
     cyl(-4.63, 2.93, -3.05, 0.78, 0.61, 0.51, blue);
     cyl(-4.63, 3.25, -3.05, 0.79, 0.79, 0.14, red);
-    // Studio, cinema and public library.
-    for (const [x, c] of [
-      [-4.13, red],
-      [0.05, gold],
-      [4.17, sea],
-    ]) {
-      box(x, 0.89, 1.81, 2.66, 1.76, 2.13, cream);
-      box(x, 0.87, 2.9, 2.35, 1.39, 0.09, glass);
-      for (let k = -2; k <= 2; k++)
-        box(x + k * 0.55, 0.85, 3, 0.11, 1.64, 0.15, white);
-      box(x, 1.78, 1.86, 2.88, 0.21, 2.42, c);
-      if (x < 0) {
-        for (const k of [-1, 1])
-          box(x, 2.18, 1.81 + k * 0.62, 2.91, 0.19, 1.55, c, [-k * 0.52, 0, 0]);
-        for (let i = 0; i < 11; i++)
-          box(
-            x + (i - 5) * 0.24,
-            1.46,
-            3.2,
-            0.24,
-            0.12,
-            0.65,
-            i % 2 ? cream : red,
-            [0.23, 0, 0],
-          );
-      } else if (x > 2) {
-        cyl(x, 2, 1.82, 0, 1.85, 0.74, sea, 4, [0, Math.PI / 4, 0]);
-        for (let i = 0; i < 3; i++)
-          box(x, 0.06 + i * 0.086, 3.52 - i * 0.17, 2.53, 0.12, 0.54, white);
-      } else {
-        box(x, 2.32, 2.56, 3.02, 1.67, 0.19, red);
-        sign(
-          "TOOLPIN",
-          x,
-          2.32,
-          2.67,
-          2.81,
-          1.46,
-          "#21354a",
-          "#ffffff",
-          "/projects/toolpin.jpg",
+
+    // Open-sided buildings share the same street and plaza.
+    for (const [x, facade, name] of [
+      [-4.13, red, "STUDIO"],
+      [0, gold, "CINEMA"],
+      [4.17, sea, "LIBRARY"],
+    ] as const) {
+      box(x, 0.49, 1.97, 3.09, 0.9, 2.59, cream);
+      box(x, 0.51, 3.29, 2.85, 0.73, 0.07, glass);
+      for (const j of [-2, -1, 1, 2])
+        box(x + j * 0.55, 0.5, 3.34, 0.078, 0.84, 0.08, white);
+      box(x, 1, 1.97, 3.38, 0.17, 2.92, facade);
+      sign(name, x, 0.83, 3.46, 1.79, 0.415, "#133447", "#fff4c8");
+      for (let k = 0; k < 3; k++)
+        box(x, 0.078 + k * 0.081, 3.74 - k * 0.15, 1.48, 0.11, 0.38, white);
+    }
+    sign("AIRPORT", -4.23, 0.84, -1.47, 2.15, 0.47, "#14394c", "#fff6c5");
+    for (let j = 0; j < 11; j++) {
+      const angle = j * 0.259 - 1.31;
+      const x = Math.sin(angle) * 13,
+        z = -Math.cos(angle) * 12 - 2;
+      cyl(x, -1.78, z, 2.39, 1.76, 1.65, 0x77ab9c, 8);
+      for (let k = -1; k <= 1; k++) {
+        const height = 1.5 + rand() * 4.36;
+        box(
+          x + k * 1.05,
+          height / 2 - 0.98,
+          z,
+          1.01,
+          height,
+          1.4,
+          [0x8dbeb9, 0xd6cbad, 0x689fb2][k + 1],
         );
-        for (let k = -6; k <= 6; k++)
-          ball(x + k * 0.223, 1.51, 2.69, 0.052, 0.052, 0.052, cream);
+        for (let floor = 0; floor < height - 0.4; floor += 0.77)
+          box(x + k * 1.05, floor - 0.58, z + 0.71, 0.76, 0.28, 0.04, 0x467990);
       }
     }
+    for (const side of [-1, 1]) {
+      box(side * 9.2, -0.02, -0.3, 5.9, 0.14, 1.22, blue);
+      for (let k = 0; k < 6; k++)
+        box(side * (6.6 + k), -0.71, -0.3, 0.21, 1.37, 0.85, cream);
+      for (const edge of [-0.86, 0.26]) {
+        box(side * 9.2, 0.15, edge, 5.9, 0.12, 0.1, red);
+        for (const k of [7.6, 10.8])
+          box(side * k, 0.86, edge, 0.15, 1.83, 0.16, red);
+        for (let k = 0; k < 16; k++) {
+          const u = k / 15;
+          box(
+            side * (7.6 + 3.2 * u),
+            0.84 - 0.46 * Math.sin(Math.PI * u),
+            edge,
+            0.025,
+            1.42 - 0.92 * Math.sin(Math.PI * u),
+            0.02,
+            red,
+          );
+        }
+      }
+    }
+    cyl(0, -1.07, 0, 17.3, 17, 0.13, 0x39b9bf, 52);
+    flush();
     for (const k of [-1, 1])
       for (let i = 0; i < 6; i++)
         tree(k * (3 + i * 0.54), i % 2 ? 3.61 : 3.87, 0.73 + rand() * 0.7);
@@ -627,8 +631,7 @@ export function district(id: number, onTexture: () => void) {
   } else {
     box(0, -0.39, 0, 8, 0.8, 5, blue);
     box(0, 0.025, 0, 8.22, 0.13, 5.15, cream);
-    for (let i = -6; i <= 6; i++)
-      tower(i * 0.95, -5 - rand() * 1.8, 0.85, 1, 1 + rand() * 3, 0x52466b);
+
     for (let i = -4; i <= 4; i++) box(i, 0.56, -2.33, 0.07, 1, 0.07, ink);
     box(0, 1.06, -2.33, 8, 0.07, 0.07, ink);
     for (let i of [-1, 1]) {
@@ -647,20 +650,14 @@ export function district(id: number, onTexture: () => void) {
     size = 1.45;
   }
   flush();
-  const guide = traveler();
-  group.add(guide.body);
-  guide.body.position.set(...hero);
-  guide.body.scale.setScalar(size);
-  guide.body.rotation.y = 0.31;
+
   return {
     group,
-    tick(t: number, still: boolean, zoom: number, night: boolean) {
+    hero,
+    size,
+    tick(t: number, night: boolean) {
       updates.forEach((fn) => fn(t));
       lights.visible = night;
-      if (id === 0) guide.body.position.x = 3.8 * Math.sin(t * 0.45);
-      guide.body.position.y = hero[1] + zoom * 1.29;
-      guide.body.rotation.y = 0.31 + zoom * Math.PI * 2;
-      guide.pose(t, 0, 0, zoom, 0, !still && zoom === 0);
     },
   };
 }
