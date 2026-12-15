@@ -11,7 +11,7 @@ export const siteConfig = {
     email: "nsinghrajputx@gmail.com",
     phone: "+91 9752661779",
     location: "Mohali, India",
-    linkedin: "https://www.linkedin.com/in/n-s-r/",
+    linkedin: "https://www.linkedin.com/in/neerajsinghrajput/",
     github: "https://github.com/NSINGHRAJPUT",
     resume:
       "https://drive.google.com/file/d/1--6RFnZO_3DPRppXEh4V_MUyKVA_qNcH/view?usp=sharing",
