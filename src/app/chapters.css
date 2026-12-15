@@ -1,0 +1,411 @@
+.drive .track,
+.pinpoint {
+  padding: 7vw var(--g);
+  border-top: 1px solid #ffffff23;
+}
+.drive .track h2,
+.drive .story h2 {
+  margin: 22px 0 40px;
+}
+.drive .track h3,
+.drive .story h3 {
+  font-size: clamp(23px, 2.3vw, 45px);
+  letter-spacing: -0.04em;
+}
+.drive .track ul {
+  margin-top: 22px;
+  line-height: 1.8;
+  color: #e6dcf7;
+}
+.drive .track li:before {
+  content: "+";
+  margin-right: 10px;
+  color: #ffa8c7;
+}
+.history5 > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+.history5 b {
+  font-weight:650;
+  font-size: 7vw;
+  line-height: 1.12;
+  letter-spacing: -0.08em;
+  color: #fcecff;
+  display: block;
+}
+.history5 span {
+  color: #c8c0da;
+  font-size: clamp(14px, 1.1vw, 20px);
+}
+.architecture {
+  height: 290svh;
+  position: relative;
+  background: radial-gradient(
+    ellipse at 78% 45%,
+    #472a74,
+    #100b23 54%,
+    #0c0817
+  );
+}
+.pinpoint {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+  overflow: hidden;
+  padding-block: 3vw;
+}
+.story {
+  position: relative;
+  z-index: 2;
+}
+.drive .story h2 {
+  font-size: clamp(40px, 4.75vw, 88px);
+  margin: 14px 0 24px;
+}
+.drive .sceneStep h3 {
+  margin: 0;
+  font-size: clamp(19px, 1.8vw, 35px);
+  color: #b8acca;
+}
+.sceneStep {
+  border-top: 1px solid #ffffff26;
+  padding: 13px 0;
+}
+.sceneStep > div {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s ease;
+}
+.sceneStep > div > div {
+  overflow: hidden;
+}
+.sceneStep[data-active="true"] > div {
+  grid-template-rows: 1fr;
+}
+.drive .sceneStep[data-active="true"] h3 {
+  color: #81f5e2;
+}
+.drive .sceneStep p {
+  margin: 12px 0;
+  font-size: clamp(15px, 1.13vw, 22px);
+}
+.story > a {
+  margin-top: 15px;
+}
+.cutaway {
+  perspective: 1150px;
+  position: relative;
+}
+.stack3 {
+  margin: auto;
+  position: relative;
+  width: 82%;
+  aspect-ratio: 1.62;
+  transform-style: preserve-3d;
+}
+.pane {
+  position: absolute;
+  inset: 0;
+  padding: 8%;
+  border-radius: 22px;
+  border: 1px solid #ae93e8;
+  background: linear-gradient(135deg, #412563, #18162f);
+  color: white;
+  box-shadow:
+    0 5px #493066,
+    0 20px 45px #0006;
+  transition:
+    transform 0.75s cubic-bezier(0.22, 0.72, 0.16, 1),
+    opacity 0.5s,
+    background 0.45s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pane[data-active="false"] {
+  opacity: 0.38;
+}
+.pane[data-active="true"] {
+  border-color: #90fbe2;
+  background: linear-gradient(135deg, #364867, #161129);
+  box-shadow:
+    0 6px #228d8c,
+    0 20px 70px #5aefe832;
+}
+.pane b {
+  font-size: clamp(18px, 2.1vw, 44px);
+  letter-spacing: -0.055em;
+}
+.pane > div {
+  display: flex;
+  gap: 5%;
+  font: clamp(10px, 1vw, 18px) monospace;
+  align-items: center;
+}
+.pane span:first-child {
+  background: #93f9db;
+  color: #170d2b;
+  padding: 7px;
+  border-radius: 6px;
+}
+.drive .laboratory,
+.logbook {
+  display: grid;
+  grid-template-columns: 40% 54%;
+  align-items: center;
+  gap: 6%;
+}
+.laboratory {
+  background: radial-gradient(ellipse at 78% 45%, #54372c, #120c18 60%);
+  perspective: 1200px;
+}
+.drive .laboratory small {
+  color: #ffd078;
+}
+.drive .toolWindow {
+  display: block;
+  overflow: hidden;
+  border: 1px solid #ffcc7044;
+  border-radius: 18px;
+  background: #130e16;
+  box-shadow: 0 40px 80px #0006;
+}
+.toolWindow img {
+  width: 100%;
+}
+.toolWindow span {
+  display: block;
+  padding: 16px 22px;
+  color: #ffda90;
+}
+.toolWindow:hover img {
+  filter: brightness(1.2);
+}
+.logbook {
+  align-items: start;
+  background: radial-gradient(ellipse at left, #251542, transparent 70%);
+}
+.logbook > div:first-child {
+  position: sticky;
+  top: 16vh;
+}
+.logbook article {
+  border-left: 1px solid #aa8ad455;
+  position: relative;
+  padding: 0 0 50px 32px;
+}
+.logbook article:before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #91ffee;
+  box-shadow: 0 0 24px #6de9cb;
+  position: absolute;
+  left: -7px;
+  top: 4px;
+}
+.logbook article strong {
+  font-weight: 500;
+  color: #dbb7ff;
+}
+.logbook p,
+.journal5 p,
+.tiers5 p {
+  margin-top: 14px;
+  font-size: clamp(15px, 1.15vw, 21px);
+}
+.drive .journal5 > a:not(.project) {
+  display: grid;
+  grid-template-columns: 7% 80% 9%;
+  padding: 30px 0;
+  border-top: 1px solid #ffffff30;
+  gap: 2%;
+  width: 100%;
+}
+.drive .journal5 h3 {
+  margin: 0;
+}
+.drive .journal5 p,
+.drive .faq5 p {
+  max-width: 64ch;
+}
+.journal5 > a:hover svg {
+  transform: rotate(45deg) scale(1.4);
+}
+.journal5 svg {
+  justify-self: end;
+  transition: 0.4s;
+}
+.plans5 {
+  background: linear-gradient(135deg, #15122e, #260e29);
+}
+.swap5 {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 30px;
+}
+.swap5 button {
+  padding: 9px 19px;
+  border-radius: 25px;
+  border: 1px solid #ffffff40;
+}
+.drive .swap5 button[aria-pressed="true"] {
+  background: #ffc0df;
+  color: #180e21;
+}
+.tiers5 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  perspective: 1400px;
+}
+.tiers5 article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #19152b;
+  border: 1px solid #ffffff35;
+  border-radius: 20px;
+  padding: 2.4vw;
+}
+.tiers5 article:nth-child(2) {
+  background: linear-gradient(145deg, #602455, #251b39);
+}
+.tiers5 strong {
+  font-size: clamp(28px, 3vw, 64px);
+  font-weight: 550;
+  letter-spacing: -0.06em;
+  animation: flipPrice 0.4s;
+}
+.tiers5 ul {
+  flex: 1;
+  padding-bottom: 24px;
+}
+.tiers5 a {
+  border-bottom: 1px solid #ffabdd;
+  padding-bottom: 4px;
+}
+@keyframes flipPrice {
+  from {
+    transform: rotateX(85deg);
+    opacity: 0;
+  }
+}
+.drive .faq5 summary {
+  font-size: clamp(19px, 2vw, 36px);
+  padding-right: 32px;
+  position: relative;
+}
+.drive .faq5 summary:after {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.drive .keys {
+  gap: 8px;
+}
+.drive .keys button:empty {
+  width: 20px;
+}
+.drive .monitor:has(img[src*="toolpin"]) {
+  aspect-ratio: 1.5;
+}
+.drive .monitor img {
+  width: 100%;
+}
+@media (max-width: 800px),
+  (max-height: 490px),
+  (prefers-reduced-motion: reduce) {
+  .architecture {
+    height: auto;
+  }
+  .pinpoint {
+    position: relative;
+    padding-block: 72px;
+    min-height: 0;
+  }
+  .sceneStep > div {
+    grid-template-rows: 1fr;
+  }
+  .cutaway {
+    display: none;
+  }
+  .pinpoint {
+    display: block;
+  }
+  .drive .sceneStep p {
+    max-width: 54ch;
+  }
+}
+.architecture[data-flat="true"] {
+  height: auto;
+}
+.architecture[data-flat="true"] .pinpoint {
+  position: relative;
+  display: block;
+}
+.architecture[data-flat="true"] .sceneStep > div {
+  grid-template-rows: 1fr;
+}
+.architecture[data-flat="true"] .cutaway {
+  display: none;
+}
+@media (max-width: 800px) {
+  .drive .track {
+    padding-block: 65px;
+  }
+  .history5 > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .history5 b {
+    font-size: 14vw;
+  }
+  .drive .laboratory,
+  .logbook {
+    display: block;
+  }
+  .toolWindow {
+    margin-top: 35px;
+  }
+  .logbook > div:first-child {
+    position: static;
+    margin-bottom: 48px;
+  }
+  .tiers5 {
+    grid-template-columns: 1fr;
+  }
+  .tiers5 article {
+    padding: 26px;
+  }
+  .drive .journal5 > a:not(.project) {
+    grid-template-columns: 80% 15%;
+    gap: 5%;
+  }
+  .journal5 > a small {
+    display: none;
+  }
+}
+
+@media(min-width:801px) and (max-height:690px){
+.pinpoint{padding-block:12px}
+.drive .story h2{font-size:35px;margin:8px 0 14px}
+.drive .sceneStep h3{font-size:18px}
+.drive .sceneStep p{font-size:14px;margin:7px 0;line-height:1.42}
+.sceneStep{padding:8px 0}
+.stack3{max-width:60vh}
+}
+@media(max-width:800px) and (prefers-reduced-motion:no-preference){
+.architecture[data-flat=false] .cutaway{display:block;height:72vw;max-height:420px;display:grid;place-items:center;pointer-events:none}
+.architecture[data-flat=false] .pinpoint{display:flex;flex-direction:column;gap:25px;align-items:stretch}
+.architecture .stack3{width:min(75vw,400px)}
+.architecture .pane{padding:6%}
+.architecture .pane>div{gap:8px}
+}
+@media (min-width:740px) and (max-width:900px){.drive header nav{gap:13px}.drive header{font-size:14px}}

@@ -16,13 +16,16 @@ import { portfolioProjects } from "@/config/projects";
 import { siteConfig } from "@/lib/config/site";
 import { Flight } from "./flight";
 import "./drive.css";
+import { Track, Backstage } from "./chapters";
 const projects = [
+  "toolpin",
   "pawcare",
   "condominium-portal",
   "tattoo-generation-platform",
   "book-my-cold-store",
 ].map((s) => portfolioProjects.find((p) => p.slug === s)!);
 const names = [
+  "ToolPin",
   "PawCare",
   "Condominium Portal",
   "AI Tattoo Studio",
@@ -205,7 +208,17 @@ export default function Home() {
                 </div>
                 <img
                   draggable={false}
-                  src={"/projects/" + p.slug + (i % 2 ? ".jpeg" : ".png")}
+                  src={
+                    "/projects/" +
+                    p.slug +
+                    (p.slug === "toolpin"
+                      ? ".jpg"
+                      : ["book-my-cold-store", "condominium-portal"].includes(
+                            p.slug,
+                          )
+                        ? ".jpeg"
+                        : ".png")
+                  }
                   alt={p.title}
                 />
               </motion.div>
@@ -219,7 +232,7 @@ export default function Home() {
               transition={transition}
             >
               <small>
-                0{i + 1} / 04 &nbsp; — &nbsp; {p.company}
+                0{i + 1} / 05 &nbsp; — &nbsp; {p.company}
               </small>
               <h3>{names[i]}</h3>
               <p>{p.summary}</p>
@@ -253,6 +266,7 @@ export default function Home() {
           </span>
         ))}
       </div>
+      <Track still={paused} />
       <section id="profile">
         <small>ABOUT / NEERAJ SINGH RAJPUT</small>
         <h2>I build both sides of the screen.</h2>
@@ -273,6 +287,7 @@ export default function Home() {
           </details>
         ))}
       </section>
+      <Backstage />
       <footer>
         <a href="/contact">Let’s talk ↗</a>
         <div>

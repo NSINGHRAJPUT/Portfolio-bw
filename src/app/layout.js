@@ -44,7 +44,7 @@ export default function RootLayout({ children }) {
             name: "Neeraj Singh Rajput",
             url: "https://www.nsrgfx.in",
             sameAs: [
-              "https://www.linkedin.com/in/neeraj-singh-rajput/",
+              "https://www.linkedin.com/in/neerajsinghrajput/",
               "https://github.com/neerajsinghrajput",
               "https://twitter.com/neeraj_singh_rajput",
             ],
