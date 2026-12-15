@@ -154,11 +154,11 @@ export default function Voyage() {
         i = view.current.index;
       if (
         (i === 0 && step < 0) ||
-        (i === 8 && step > 0 && performance.now() - last > 950)
+        (i === 8 && step > 0 && performance.now() - last > 2100)
       )
         return;
       e.preventDefault();
-      if (performance.now() - last < 820) return;
+      if (performance.now() - last < 2050) return;
       last = performance.now();
       choose(i + step);
     };
@@ -251,7 +251,10 @@ export default function Voyage() {
           <button
             className="round6"
             aria-label={night ? "Day mode" : "Night mode"}
-            onClick={() => dark(!night)}
+            onClick={() => {
+              dark(!night);
+              wake.current();
+            }}
           >
             {night ? <Sun size={18} /> : <Moon size={18} />}
           </button>
@@ -265,7 +268,7 @@ export default function Voyage() {
         <>
           <div
             className="zone6"
-            aria-label="Drag to turn the floating island"
+            aria-label="Drag to orbit the island"
             onPointerDown={(e) => {
               if (e.button !== 0) return;
               const v = view.current;
@@ -276,6 +279,15 @@ export default function Voyage() {
                 b: v.tilt,
               };
               e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerUp={(e) => {
+              const q = drag.current;
+              if (!q || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 6)
+                return;
+              const destination =
+                view.current.hit?.(e.clientX, e.clientY) ?? -1;
+              if (destination >= 0 && destination !== index)
+                choose(destination);
             }}
             onLostPointerCapture={() => (drag.current = null)}
           />

@@ -693,3 +693,44 @@
     top: 71%;
   }
 }
+.voyage .map6 button:nth-child(n) {
+  margin: 0;
+  width: min(23%, 22vh);
+  height: 19%;
+}
+.voyage .map6 span {
+  top: 72%;
+}
+.voyage .atlasCopy,
+.voyage .help6,
+.voyage .map6,
+.voyage .air6 {
+  transition: opacity 0.36s;
+}
+.voyage[data-flight="true"] :is(.atlasCopy, .help6, .map6) {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.voyage[data-flight="true"] .map6 button {
+  pointer-events: none;
+}
+.voyage:not([data-map="true"]):not([data-flight="true"]) .air6 {
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #0002 36%, black 56%),
+    linear-gradient(transparent 0%, black 20%, black 75%, transparent 93%);
+  mask-composite: intersect;
+}
+@media (max-width: 729px) {
+  .voyage:not([data-map="true"]):not([data-flight="true"]) .air6 {
+    mask-image: linear-gradient(
+      transparent,
+      black 10%,
+      black 43%,
+      transparent 51%
+    );
+  }
+  .voyage .map6 button:nth-child(n) {
+    width: 29%;
+    height: 16%;
+  }
+}
