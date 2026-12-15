@@ -24,7 +24,7 @@ const stops = [
     year: "Hello",
     date: "Mohali, India",
     role: "Full-stack developer",
-    body: "I build web and mobile products with React, Next.js and Node.js. Fly through my career, one stop at a time.",
+    body: "I build web and mobile products with React, Next.js and Node.js. Follow the rope bridges or jump to any island on the map.",
     tags: [],
   },
   ...[...cv.roles].reverse().map(([date, name, role, city, body], i) => ({
@@ -95,6 +95,7 @@ export default function Voyage() {
   );
   const stop = stops[index];
   const choose = useCallback((v: number) => {
+    if (view.current.busy) return;
     const i = Math.min(stops.length - 1, Math.max(0, v));
     select(i);
     map(false);
@@ -114,6 +115,7 @@ export default function Voyage() {
       });
   }, []);
   function showMap() {
+    if (view.current.busy) return;
     map(!chart);
     view.current.map = !chart;
     wake.current();

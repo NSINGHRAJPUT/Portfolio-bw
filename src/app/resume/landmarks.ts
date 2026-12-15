@@ -254,6 +254,17 @@ export function buildIsland(id: number) {
     );
     box(x + w / 2 + 0.015, 0.495 * s, z, 0.03, 0.29 * s, 0.34 * s, glass);
   }
+  // A small timber landing at the end of the footpath.
+  for (let j = 0; j < 5; j++)
+    box(
+      (j - 2) * 0.149,
+      0.065,
+      1.94,
+      0.142,
+      0.1,
+      0.59,
+      j % 2 ? "#b66e3c" : "#d79a58",
+    );
   // Irregular rings share their vertices across the grass, cliff and basalt strata.
   const count = 24;
   const rim = Array.from({ length: count }, (_, i) => {
@@ -328,8 +339,8 @@ export function buildIsland(id: number) {
   }
   for (let i = 0; i < 36; i++) {
     const a = (i / 36) * tau,
-      x = Math.cos(a) * 2.19,
-      z = Math.sin(a) * 1.75;
+      x = Math.cos(a) * 1.87,
+      z = Math.sin(a) * 1.43;
     if (z < 0.32 && Math.abs(x) > 0.6 && i % 3 !== 0)
       pine(x, z, 0.48 + random() * 0.76);
     else if (Math.abs(x) > 0.75) {
@@ -576,51 +587,4 @@ export function buildIsland(id: number) {
     }
   }
   return { island, moving };
-}
-export function buildBalloon() {
-  const craft = new T.Group();
-  const mat = (color: string) =>
-    new T.MeshStandardMaterial({
-      color,
-      flatShading: true,
-      side: T.DoubleSide,
-    });
-  const profile = [
-    [0.135, 0],
-    [0.16, 0.12],
-    [0.31, 0.32],
-    [0.46, 0.58],
-    [0.51, 0.82],
-    [0.475, 1.02],
-    [0.37, 1.19],
-    [0.22, 1.28],
-    [0.08, 1.33],
-    [0, 1.34],
-  ].map(([x, y]) => new T.Vector2(x, y));
-  for (let j = 0; j < 16; j++)
-    craft.add(
-      new T.Mesh(
-        new T.LatheGeometry(profile, 2, (j * tau) / 16, tau / 16),
-        mat(j % 2 ? "#fff1cc" : "#e84b2d"),
-      ),
-    );
-  const basket = new T.Mesh(
-    new T.CylinderGeometry(0.124, 0.095, 0.19, 8),
-    mat("#99532d"),
-  );
-  basket.position.y = -0.33;
-  craft.add(basket);
-  for (let j = 0; j < 4; j++) {
-    const l = new T.Mesh(
-      new T.CylinderGeometry(0.009, 0.007, 0.29, 5),
-      mat("#513434"),
-    );
-    l.position.set(
-      0.097 * Math.cos((j * tau) / 4),
-      -0.13,
-      0.097 * Math.sin((j * tau) / 4),
-    );
-    craft.add(l);
-  }
-  return craft;
 }

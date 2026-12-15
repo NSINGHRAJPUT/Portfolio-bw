@@ -1,7 +1,9 @@
 import * as T from "three";
-import { buildIsland, buildBalloon } from "./landmarks";
+import { buildIsland } from "./landmarks";
 
+import { crossing, traveler, smooth, turn, forward } from "./trek";
 export type View = {
+  busy?: boolean;
   index: number;
   map: boolean;
   angle: number;
@@ -35,12 +37,13 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
   sun.position.set(-5, 9, 5);
   scene.add(sky, sun);
   const islands = Array.from({ length: 9 }, (_, i) => buildIsland(i));
-  const balloon = buildBalloon();
-  scene.add(balloon);
+  const walker = traveler();
+  scene.add(walker.body);
   for (const s of islands) scene.add(s.island);
 
   const root = canvas.parentElement!;
   const V = T.Vector3,
+    upAxis = new V(0, 1, 0),
     unit = new V(),
     focus = new V(),
     start = new V(),
@@ -59,15 +62,19 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
   ];
   const ports = coords.map(([x, y, z]) => new V(x, y, z));
   const bearings = [-0.65, 0.24, 0.74, 1.28, 0.32, -1.36, -2.3, -2.96, -3.8];
-  const dots: T.Mesh[] = [];
-  const bead = new T.IcosahedronGeometry(0.105, 0),
-    gold = new T.MeshBasicMaterial({ color: 0xfba542 });
-  for (let i = 0; i < 8; i++)
-    for (let j = 0; j < 12; j++) {
-      const dot = new T.Mesh(bead, gold);
-      dots.push(dot);
-      scene.add(dot);
-    }
+
+  const bridges: ReturnType<typeof crossing>[] = [];
+  const face = (i: number) => bearings[i] - 0.51;
+  const stopAt = (i: number) =>
+    ports[i]
+      .clone()
+      .addScaledVector(forward(face(i)), 1.94)
+      .addScaledVector(new V(0, 1, 0), 0.115);
+  let origin = 0,
+    travel = false,
+    running = false,
+    viaMap = false,
+    routeLength = 0;
   const fog = new T.Fog(0xe4f4ef, 10, 39);
   scene.fog = fog;
   let w = 1,
@@ -110,15 +117,20 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
       islands[i].island.position.copy(p);
       islands[i].island.rotation.y = bearings[i] - 0.51;
     });
-    dots.forEach((dot, i) => {
-      const k = Math.floor(i / 12),
-        u = 0.26 + (i % 12) * 0.044;
-      dot.position.lerpVectors(ports[k], ports[k + 1], u);
-      dot.position.y += 0.85 * Math.sin(Math.PI * u);
+
+    bridges.splice(0).forEach(({ mesh }) => {
+      scene.remove(mesh);
+      mesh.geometry.dispose();
+      mesh.material.dispose();
     });
+    for (let i = 0; i < 8; i++) {
+      const bridge = crossing(ports[i], ports[i + 1], face(i), face(i + 1));
+      scene.add(bridge.mesh);
+      bridges.push(bridge);
+    }
     if (active < 0) fov = mapFov();
   }
-  const takeoff = new V();
+
   const ray = new T.Raycaster();
   view.hit = (x, y) => {
     if (root.dataset.flight === "true") return -1;
@@ -153,12 +165,21 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
     prev = now;
     if (!view.quiet) t += dt;
     if (active !== view.index || chart !== view.map) {
-      wide = chart || view.map;
-      duration = wide
-        ? 1950
-        : Math.min(2850, 1850 + focus.distanceTo(ports[view.index]) * 32);
+      origin = active < 0 ? view.index : active;
+      travel = origin !== view.index;
+      viaMap = chart && travel;
+      running = travel && view.index === origin + 1;
+      wide = !travel;
+      routeLength = running
+        ? bridges[origin].path.getLength()
+        : stopAt(origin).distanceTo(stopAt(view.index));
+      duration = travel
+        ? (viaMap ? 1150 : 0) +
+          (running
+            ? Math.min(5300, 2000 + routeLength * 155)
+            : 2450 + routeLength * 26)
+        : 1950;
       start.copy(focus);
-      takeoff.copy(balloon.position);
       sy = yaw;
       sp = pitch;
       sr = range;
@@ -189,7 +210,7 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
         ? T.MathUtils.radToDeg(2 * Math.atan(Math.max(0.89, (0.39 * h) / w)))
         : 49;
     const direction = ports[active].x >= start.x ? 1 : -1;
-    if (p < 1) {
+    if (p < 1 && !travel) {
       focus.copy(start).lerp(chart ? unit.set(0, 0, 0) : ports[active], u);
       focus.y += arc * (wide ? 1 : 2.5);
       focus.z += arc * (wide ? 0 : 2.3);
@@ -200,7 +221,7 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
       ox = mix(sx, x, u) * (1 - arc);
       oy = mix(sv, y, u) * (1 - arc);
       bank = sb * (1 - u) + direction * Math.sin(2 * Math.PI * u) * 0.085;
-    } else {
+    } else if (p === 1) {
       if (chart) focus.set(0, 0, 0);
       else focus.copy(ports[active]);
       yaw +=
@@ -212,7 +233,92 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
       bank = 0;
       fov = lens;
     }
-    const flight = p < 0.86;
+
+    const elapsed = p * duration;
+    const lead = viaMap ? 1150 : 0;
+    const phase = travel
+      ? Math.max(0, (elapsed - lead) / (duration - lead))
+      : 1;
+    const ramp = smooth(phase, 0.035, 0.22) * (1 - smooth(phase, 0.8, 0.99));
+    const player = walker.body;
+    player.position.copy(stopAt(active));
+    player.rotation.y = bearings[active];
+    let stride = 0,
+      run = 0,
+      leap = 0,
+      bend = 0;
+    if (travel && p < 1) {
+      const a = stopAt(origin),
+        b = stopAt(active);
+      let heading = 0;
+      if (running) {
+        const route = bridges[origin].path;
+        // Accelerate and brake at the ends, with constant speed on the deck.
+        const step =
+          phase < 0.12
+            ? (phase * phase) / 0.24
+            : phase > 0.88
+              ? 0.88 - (1 - phase) ** 2 / 0.24
+              : phase - 0.06;
+        const progress = step / 0.88;
+        route.getPointAt(progress, player.position);
+        const tangent = route.getTangentAt(progress);
+        heading = Math.atan2(tangent.x, tangent.z);
+        stride = progress * routeLength * 4.5;
+        run = smooth(phase, 0, 0.105) * (1 - smooth(phase, 0.9, 1));
+      } else {
+        const flightTime = T.MathUtils.clamp((phase - 0.17) / 0.62, 0, 1);
+        const height = 4.3 + 0.175 * routeLength;
+        heading = Math.atan2(b.x - a.x, b.z - a.z);
+        player.position.lerpVectors(a, b, flightTime);
+        player.position.y += 4 * height * flightTime * (1 - flightTime);
+        leap = smooth(phase, 0.16, 0.32) * (1 - smooth(phase, 0.68, 0.79));
+        bend =
+          smooth(phase, 0.025, 0.115) * (1 - smooth(phase, 0.115, 0.17)) +
+          smooth(phase, 0.77, 0.835) * (1 - smooth(phase, 0.835, 0.98));
+      }
+      const facing =
+        bearings[origin] +
+        turn(heading - bearings[origin]) * smooth(phase, 0, 0.13);
+      player.rotation.y =
+        facing + turn(bearings[active] - facing) * smooth(phase, 0.86, 1);
+      const ahead = running ? bridges[origin].heading : heading;
+      const sideA = ahead + Math.PI / 2,
+        sideB = ahead - Math.PI / 2;
+      const chase =
+        Math.abs(turn(sideA - bearings[origin])) <
+        Math.abs(turn(sideB - bearings[origin]))
+          ? sideA
+          : sideB;
+      const cameraIn = viaMap ? smooth(elapsed, 0, lead) : 1;
+      const enter = smooth(phase, 0, 0.26),
+        leave = smooth(phase, 0.73, 1);
+      const initialYaw =
+        sy + turn(bearings[origin] - sy) * (viaMap ? cameraIn : 0);
+      const followYaw = initialYaw + turn(chase - initialYaw) * enter;
+      yaw = followYaw + turn(desired - followYaw) * leave;
+      const base = start
+        .clone()
+        .lerp(ports[origin], viaMap ? cameraIn : 0)
+        .lerp(ports[active], leave);
+      focus
+        .copy(base)
+        .lerp(probe.copy(player.position).addScaledVector(upAxis, 0.57), ramp);
+      const ease = enter * (1 - leave);
+      range = mix(
+        mix(sr, dist, cameraIn),
+        running ? 6.7 : Math.min(15, 8 + routeLength * 0.2),
+        ease,
+      );
+      pitch = mix(mix(sp, elevation, cameraIn), running ? 0.34 : 0.54, ease);
+      fov = mix(mix(sf, lens, cameraIn), mobile ? 65 : 48, ease);
+      ox = mix(sx, x, cameraIn) * (1 - ramp);
+      oy = mix(sv, y, cameraIn) * (1 - ramp);
+      bank = 0.042 * Math.sin(phase * Math.PI * 2) * ease;
+    }
+    walker.pose(t, stride, run, leap, bend);
+    view.busy = travel && p < 1;
+    const flight = p < (travel ? 0.965 : 0.86);
     if (root.dataset.flight !== String(flight))
       root.dataset.flight = String(flight);
     const distance = range * Math.cos(pitch);
@@ -234,9 +340,12 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
     const buttons = root.querySelectorAll<HTMLElement>(".map6 button");
     ports.forEach((port, i) => {
       const { island, moving } = islands[i];
-      island.position.y = port.y + Math.sin(t * 0.85 + i) * 0.065;
+      island.position.y = port.y;
       const d = port.distanceTo(camera.position);
-      island.visible = i === active || d > Math.min(8, range * 0.71);
+      island.visible =
+        i === active ||
+        (travel && p < 1 && i === origin) ||
+        d > Math.min(8, range * 0.71);
       for (const rotor of moving) rotor.object.rotation.z = t * rotor.speed;
       if (chart && buttons[i]) {
         probe.copy(port).project(camera);
@@ -244,20 +353,6 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
         buttons[i].style.top = (1 - probe.y) * 50 + "%";
       }
     });
-    balloon.position
-      .copy(focus)
-      .add(
-        unit.set(
-          Math.cos(yaw) * 2.1,
-          1.7 + 0.13 * Math.sin(t * 1.4) + arc * 1.2,
-          -Math.sin(yaw) * 2.1,
-        ),
-      );
-    if (chart)
-      balloon.position.lerp(ports[active].clone().add(unit.set(2, 2, 0)), u);
-    if (wide && p < 1) balloon.position.lerp(takeoff, 1 - u);
-    balloon.rotation.z = Math.sin(t * 0.8) * 0.05 + bank;
-    balloon.rotation.y = t * 0.18;
     if (renderer) renderer.render(scene, camera);
     else if (cpu) drawTriangles(cpu);
     if (view.quiet) {
