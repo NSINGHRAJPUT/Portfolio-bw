@@ -13,6 +13,66 @@ export type View = {
   quiet: boolean;
   hit?: (x: number, y: number) => number;
 };
+// Roof-mounted enamel signs, measured in each landmark's local coordinates.
+const signs: [string, number, number, number][] = [
+  ["Neeraj", -0.48, 1.64, 0.13],
+  ["Webreate", -0.43, 1.28, 0.02],
+  ["Tiny Script", 0.05, 2.26, -0.17],
+  ["Anthem", -0.92, 1.24, 0.04],
+  ["Webguruz", -0.91, 1.24, 0.13],
+  ["Luminoguru", 0.13, 2.55, -0.02],
+  ["Skills", 0, 1.5, -0.21],
+  ["Projects", -0.24, 1.73, -0.37],
+  ["Education", 0, 1.54, 0.62],
+];
+function roofSign(island: T.Group, index: number) {
+  const [label, x, y, z] = signs[index];
+  const board = document.createElement("canvas");
+  const ctx = board.getContext("2d")!;
+  const font = "900 84px Arial, sans-serif";
+  ctx.font = font;
+  board.width = Math.ceil(ctx.measureText(label).width + 98);
+  board.height = 144;
+  const width = board.width / 280,
+    height = board.height / 280;
+  ctx.fillStyle = "#102e36";
+  ctx.fillRect(0, 0, board.width, 144);
+  ctx.strokeStyle = "#ffbe60";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(7, 7, board.width - 14, 130);
+  ctx.fillStyle = "#fff5ce";
+  ctx.textAlign = "center";
+  ctx.font = font;
+  ctx.fillText(label, board.width / 2, 100);
+  for (const pin of [25, board.width - 25]) {
+    ctx.beginPath();
+    ctx.arc(pin, 72, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const map = new T.CanvasTexture(board);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  const sign = new T.Group();
+  island.add(sign);
+  sign.position.set(x, y + 0.31, z);
+  sign.rotation.y = 0.29;
+  const trim = new T.MeshStandardMaterial({ color: 0x70422a });
+  for (const side of [-1, 1]) {
+    const pole = new T.Mesh(new T.BoxGeometry(0.058, 0.55, 0.067), trim);
+    pole.position.set(side * Math.min(0.36, width * 0.28), -0.46, 0);
+    sign.add(pole);
+    const panel = new T.Mesh(
+      new T.PlaneGeometry(width, height),
+      new T.MeshBasicMaterial({ map, toneMapped: false }),
+    );
+    panel.position.z = 0.055 * side;
+    panel.rotation.y = side < 0 ? Math.PI : 0;
+    sign.add(panel);
+  }
+  const edge = new T.Mesh(new T.BoxGeometry(width, 0.513, 0.092), trim);
+  sign.add(edge);
+}
+
 export function mount(canvas: HTMLCanvasElement, view: View) {
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(48, 1, 0.12, 220);
@@ -37,6 +97,7 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
   sun.position.set(-5, 9, 5);
   scene.add(sky, sun);
   const islands = Array.from({ length: 9 }, (_, i) => buildIsland(i));
+  islands.forEach(({ island }, i) => roofSign(island, i));
   const walker = traveler();
   scene.add(walker.body);
   for (const s of islands) scene.add(s.island);
@@ -316,7 +377,7 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
       oy = mix(sv, y, cameraIn) * (1 - ramp);
       bank = 0.042 * Math.sin(phase * Math.PI * 2) * ease;
     }
-    walker.pose(t, stride, run, leap, bend);
+    walker.pose(t, stride, run, leap, bend, p === 1 && !chart && !view.quiet);
     view.busy = travel && p < 1;
     const flight = p < (travel ? 0.965 : 0.86);
     if (root.dataset.flight !== String(flight))
@@ -367,7 +428,7 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
     const light = new T.Vector3(-0.5, 0.9, 0.5).normalize();
     type Face = [
       number,
-      string,
+      string | HTMLCanvasElement,
       number,
       number,
       number,
@@ -397,6 +458,32 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
         pts = g.getAttribute("position"),
         colors = g.getAttribute("color"),
         index = g.getIndex();
+      // Paint the same sign artwork in the software renderer.
+      if (o.material.map instanceof T.CanvasTexture) {
+        const project = (i: number) =>
+          new V()
+            .fromBufferAttribute(pts, i)
+            .applyMatrix4(o.matrixWorld)
+            .applyMatrix4(vp);
+        const tl = project(0),
+          tr = project(1),
+          bl = project(2);
+        if (
+          (tr.x - tl.x) * (bl.y - tl.y) - (tr.y - tl.y) * (bl.x - tl.x) < 0 &&
+          Math.max(tl.z, tr.z, bl.z) < 1
+        )
+          faces.push([
+            1.5 * (tr.z + bl.z) - 0.0004,
+            o.material.map.image,
+            tl.x,
+            -tl.y,
+            tr.x,
+            -tr.y,
+            bl.x,
+            -bl.y,
+          ]);
+        return;
+      }
       for (let j = 0; j < (index ? index.count : pts.count); j += 3) {
         const get = (v: T.Vector3, k: number) =>
           v
@@ -434,6 +521,13 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
     ctx.scale(w / 2, h / 2);
     ctx.lineWidth = 1 / w;
     for (const [, fill, x, y, bx, by, cx, cy] of faces) {
+      if (typeof fill !== "string") {
+        ctx.save();
+        ctx.transform(bx - x, by - y, cx - x, cy - y, x, y);
+        ctx.drawImage(fill, 0, 0, 1, 1);
+        ctx.restore();
+        continue;
+      }
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(bx, by);
@@ -474,6 +568,7 @@ export function mount(canvas: HTMLCanvasElement, view: View) {
       scene.traverse((o) => {
         if (o instanceof T.Mesh) {
           o.geometry.dispose();
+          o.material.map?.dispose();
           o.material.dispose();
         }
       });

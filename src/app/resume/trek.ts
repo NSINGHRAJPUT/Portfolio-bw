@@ -116,11 +116,11 @@ export function traveler() {
     pivot = new T.Group();
   body.add(pivot);
   const navy = 0x18324a,
-    skin = 0xc78154,
+    skin = 0xe49a62,
     hair = 0x281d22,
     shoe = 0xfff2ce,
-    red = 0xf45126,
-    pack = 0x14737a;
+    red = 0x087478,
+    gold = 0xffbc37;
   function part(parent: T.Object3D, x: number, y: number, z: number) {
     const group = new T.Group();
     group.position.set(x, y, z);
@@ -147,41 +147,191 @@ export function traveler() {
   }
   const torso = part(pivot, 0, 0, 0);
   block(torso, red, 0.32, 0.38, 0.22, 0, 0.19, 0);
-  block(torso, 0xffbf35, 0.34, 0.072, 0.26, 0, 0.35, 0);
-  block(torso, pack, 0.29, 0.32, 0.15, 0, 0.19, -0.165);
-  block(torso, 0xe99e46, 0.24, 0.09, 0.06, 0, 0.12, -0.246);
-  const head = part(torso, 0, 0.395, 0);
-  block(head, skin, 0.337, 0.315, 0.31, 0, 0.154, 0);
-  block(head, hair, 0.36, 0.16, 0.32, 0, 0.27, -0.023);
-  block(head, hair, 0.35, 0.16, 0.087, 0, 0.154, -0.135);
-  block(head, red, 0.397, 0.11, 0.39, 0, 0.37, 0);
-  block(head, 0xff762d, 0.33, 0.058, 0.33, 0, 0.449, 0);
-  block(head, red, 0.38, 0.04, 0.18, 0, 0.316, 0.213);
-  block(head, shoe, 0.106, 0.077, 0.012, 0, 0.377, 0.199);
+
+  body.scale.setScalar(1.13);
+  const vermilion = 0xe83a21;
+  function gem(
+    parent: T.Object3D,
+    color: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+  ) {
+    const mesh = new T.Mesh(
+      new T.DodecahedronGeometry(1),
+      new T.MeshStandardMaterial({ color, flatShading: true }),
+    );
+    mesh.position.set(x, y, z);
+    mesh.scale.set(w, h, d);
+    parent.add(mesh);
+    return mesh;
+  }
+  block(torso, gold, 0.044, 0.39, 0.025, 0.005, 0.19, 0.115).rotation.z = -0.59;
+  block(torso, navy, 0.365, 0.09, 0.27, 0, 0.038, 0);
+  block(torso, gold, 0.085, 0.085, 0.04, 0, 0.048, 0.144).rotation.z = 0.78;
+  gem(torso, vermilion, 0, 0.36, 0, 0.254, 0.09, 0.195);
+  const scarf = Array.from({ length: 9 }, (_, k) =>
+    block(
+      torso,
+      k === 7 ? gold : vermilion,
+      0.118,
+      0.108 - 0.004 * k,
+      0.029,
+      0,
+      0,
+      0,
+    ),
+  );
+  const head = part(torso, 0, 0.398, 0);
+  gem(head, skin, 0, 0.18, 0.015, 0.247, 0.244, 0.236);
+  gem(head, navy, 0, 0.273, -0.042, 0.269, 0.244, 0.247);
+  for (let k = -2; k <= 2; k++) {
+    const lock = gem(
+      head,
+      k === 1 ? 0xffdf9a : 0xfff1cf,
+      k * 0.087,
+      0.398 - 0.017 * k * k,
+      0.078,
+      0.092,
+      0.196,
+      0.135,
+    );
+    lock.rotation.z = -0.85 + k * 0.105;
+    lock.rotation.x = -0.36;
+  }
+  gem(head, navy, -0.147, 0.304, 0.126, 0.098, 0.147, 0.089).rotation.z = -0.57;
+  gem(head, gold, -0.229, 0.122, 0.019, 0.04, 0.067, 0.04);
+
+  head.scale.setScalar(1.22);
+  const grin = part(head, 0, 0.096, 0.223);
+  grin.rotation.z = 0.12;
+  gem(grin, hair, 0, 0, 0, 0.101, 0.048, 0.022);
+  block(grin, shoe, 0.141, 0.021, 0.013, 0, 0.013, 0.019);
+  const eyes: T.Group[] = [],
+    pupils: T.Mesh[] = [];
+  const fire = part(body, 0, 0, 0);
+  const core = new T.Mesh(
+    new T.OctahedronGeometry(0.105),
+    new T.MeshBasicMaterial({ color: 0xff8a12 }),
+  );
+  fire.add(core);
+  const sparks = Array.from({ length: 7 }, (_, i) =>
+    gem(fire, i % 2 ? 0xffcc35 : 0xff4e11, 0, 0, 0, 0.024, 0.041, 0.024),
+  );
   const limbs = [-1, 1].map((s) => {
-    block(head, hair, 0.035, 0.059, 0.02, s * 0.078, 0.166, 0.159);
-    block(head, skin, 0.039, 0.084, 0.065, s * 0.179, 0.124, 0);
-    block(torso, navy, 0.038, 0.32, 0.026, s * 0.115, 0.18, 0.115);
+    const eye = part(head, s * 0.092, 0.192, 0.216);
+    eyes.push(eye);
+    gem(eye, shoe, 0, 0, 0, 0.074, 0.074, 0.036);
+    pupils.push(gem(eye, hair, 0, 0, 0.033, 0.037, 0.047, 0.019));
+    block(
+      head,
+      hair,
+      0.094,
+      0.021,
+      0.025,
+      s * 0.097,
+      0.27 + (s > 0 ? 0.02 : 0),
+      0.196,
+    ).rotation.z = s * 0.2;
+    block(head, skin, 0.039, 0.084, 0.065, s * 0.221, 0.124, 0);
+
     const arm = part(torso, s * 0.204, 0.302, 0),
       elbow = part(arm, 0, -0.182, 0);
     block(arm, red, 0.108, 0.203, 0.118, 0, -0.084, 0);
-    block(elbow, 0xf97936, 0.099, 0.154, 0.106, 0, -0.067, 0);
+    block(elbow, gold, 0.099, 0.154, 0.106, 0, -0.067, 0);
     block(elbow, skin, 0.1, 0.093, 0.105, 0, -0.171, 0);
     const thigh = part(pivot, s * 0.084, 0, 0),
       shin = part(thigh, 0, -0.218, 0);
     block(thigh, navy, 0.14, 0.24, 0.156, 0, -0.102, 0);
     block(shin, 0x254765, 0.118, 0.209, 0.123, 0, -0.096, 0);
     block(shin, shoe, 0.137, 0.085, 0.217, 0, -0.205, 0.034);
-    block(shin, red, 0.138, 0.034, 0.13, 0, -0.18, 0.018);
+    block(shin, gold, 0.138, 0.034, 0.13, 0, -0.18, 0.018);
     return { arm, elbow, thigh, shin, s };
   });
+  let last = -1,
+    begin = 0,
+    span = 0,
+    waiting = true;
   function pose(
     time: number,
     stride: number,
     run: number,
     leap: number,
     bend: number,
+    idle: boolean,
   ) {
+    // Use a fresh action on each visit and avoid consecutive repeats.
+    if (!idle) waiting = true;
+    else if (waiting || time >= begin + span + 1.1) {
+      last =
+        last < 0
+          ? Math.floor(Math.random() * 6)
+          : (last + 1 + Math.floor(Math.random() * 5)) % 6;
+      begin = time + (waiting ? 0.32 : Math.random() * 0.8);
+      span = last === 3 ? 1.55 : 2.6 + Math.random() * 0.94;
+      waiting = false;
+    }
+    const u = idle ? T.MathUtils.clamp((time - begin) / span, 0, 1) : 0;
+    const weight = smooth(u, 0, 0.22) * (1 - smooth(u, 0.76, 1));
+    const toss = last === 0 ? weight : 0,
+      balance = last === 1 ? weight : 0,
+      stretch = last === 2 ? weight : 0,
+      spin = last === 3 ? weight : 0,
+      look = last === 4 ? weight : 0;
+    const wobble = Math.sin(4 * pi * u),
+      air = T.MathUtils.clamp((u - 0.18) / 0.62, 0, 1);
+    const hop = spin * 4 * air * (1 - air);
+    const crouch = spin * (1 - smooth(u, 0.17, 0.29) + smooth(u, 0.7, 0.8));
+    const throwArc = Math.abs(
+      Math.sin(Math.PI * 3 * T.MathUtils.clamp((u - 0.2) / 0.58, 0, 1)),
+    );
+    pivot.rotation.y = spin ? 2 * pi * smooth(u, 0.18, 0.8) : 0;
+    pivot.rotation.z =
+      balance * (0.13 + 0.065 * wobble) + stretch * 0.19 * wobble;
+    pivot.position.x = -balance * 0.084;
+    fire.visible = toss > 0.001;
+    fire.scale.setScalar(toss);
+    fire.position.set(0.49, 0.84 + throwArc * 0.84, 0.19);
+    core.rotation.y = time * 5;
+    sparks.forEach((star, i) => {
+      const a = i * 2.4 + time * 3;
+      star.position.set(
+        Math.cos(a) * 0.144,
+        0.16 * Math.sin(a * 1.4),
+        Math.sin(a) * 0.14,
+      );
+      star.rotation.z = a;
+    });
+
+    const laugh = last === 5 ? weight : 0,
+      giggle = laugh * Math.sin(29 * u);
+    eyes.forEach(
+      (e) =>
+        (e.scale.y = Math.cos(time * 2.09) > 0.991 ? 0.09 : 1 - 0.91 * laugh),
+    );
+    pupils.forEach(
+      (m) => (m.position.x = 0.022 * Math.sin(time * 2) + 0.009 * toss),
+    );
+    grin.scale.set(1 + 0.35 * laugh, 0.63 + 0.76 * laugh + 0.26 * giggle, 1);
+    head.rotation.z = -0.23 * laugh + 0.075 * balance;
+    torso.position.y = 0.021 * giggle;
+
+    let px = -0.13,
+      py = 0.36;
+    scarf.forEach((segment, k) => {
+      const angle =
+        0.38 * Math.sin(time * 4.2 - k * 0.74) - 0.28 + 0.35 * (run + leap);
+      const dx = -0.097 * Math.cos(angle),
+        dy = 0.097 * Math.sin(angle);
+      segment.position.set(px + dx / 2, py + dy / 2, -0.143 - 0.022 * k);
+      segment.rotation.z = -angle;
+      segment.rotation.y = -0.22;
+      px += dx;
+      py += dy;
+    });
     const breath = Math.sin(time * 3) * 0.012;
     pivot.position.y =
       0.466 + (0.079 * Math.sin(stride) ** 2 - 0.025) * run - 0.083 * bend;
@@ -189,6 +339,12 @@ export function traveler() {
     torso.rotation.y = 0.14 * run * Math.sin(stride);
     head.rotation.x = -torso.rotation.x * 0.65 + breath;
     head.rotation.y = Math.sin(time * 1.25) * 0.18 * (1 - run - leap);
+    pivot.position.y += hop * 0.76 - 0.095 * crouch;
+    torso.rotation.x += crouch * 0.43 - stretch * 0.12 + breath;
+    torso.rotation.y += look * 0.54 * wobble + toss * 0.24;
+    head.rotation.y += look * 0.56 * wobble + 0.45 * toss;
+    head.rotation.x -=
+      0.21 * laugh + 0.09 * giggle + 0.59 * throwArc * toss + 0.12 * look;
     for (const { s, arm, elbow, thigh, shin } of limbs) {
       const swing = s * Math.sin(stride),
         fold = (1 + s * Math.cos(stride)) * 0.5;
@@ -201,7 +357,19 @@ export function traveler() {
       arm.rotation.x =
         swing * 0.78 * run + 0.67 * bend - (s > 0 ? 0.36 : 2.41) * leap;
       arm.rotation.z = s * (0.09 + 0.32 * leap + breath);
-      elbow.rotation.x = -0.15 - 0.91 * run - 0.39 * leap;
+
+      elbow.rotation.x = -1.47 * laugh - 0.15 - 0.91 * run - 0.39 * leap;
+      arm.rotation.z +=
+        s * (balance * (1.4 + 0.22 * wobble) + stretch * 2.66 + hop * 1.26);
+      thigh.rotation.x -= crouch * 0.6 + hop * 0.75;
+      shin.rotation.x += crouch * 1.25 + hop * 1.32;
+      if (s > 0) {
+        arm.rotation.z += 0.87 * toss + 0.52 * look;
+        arm.rotation.x -= 0.64 * toss + 1.56 * look;
+        elbow.rotation.x -= toss * (1.08 + 0.45 * throwArc) + look * 1.24;
+        thigh.rotation.x -= balance * 1.3;
+        shin.rotation.x += balance * 1.55;
+      } else arm.rotation.z += -0.35 * look - 0.45 * toss;
     }
   }
   return { body, pose };
