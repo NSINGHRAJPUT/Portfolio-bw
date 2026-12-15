@@ -72,7 +72,7 @@ const AboutMe = () => {
             />
           </Link>
           <Link
-            href="https://www.linkedin.com/in/n-s-r/"
+            href="https://www.linkedin.com/in/neerajsinghrajput/"
             aria-label="LinkedIn Profile"
           >
             <FaLinkedin

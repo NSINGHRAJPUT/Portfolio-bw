@@ -47,7 +47,7 @@ export default function Header() {
             aria-label="GitHub Profile"
           />
         </Link>
-        <Link href="https://www.linkedin.com/in/n-s-r/" target="_blank">
+        <Link href="https://www.linkedin.com/in/neerajsinghrajput/" target="_blank">
           <FaLinkedin
             className="text-black hover:text-yellow-500 text-2xl md:text-3xl mr-2"
             aria-label="LinkedIn Profile"

@@ -37,7 +37,7 @@ const Footer = () => {
           <FaGithub className="text-white hover:text-yellow-500 text-2xl md:text-3xl mr-2" />
         </Link>
         <Link
-          href="https://www.linkedin.com/in/n-s-r/"
+          href="https://www.linkedin.com/in/neerajsinghrajput/"
           target="_blank"
           rel="noopener noreferrer"
         >
