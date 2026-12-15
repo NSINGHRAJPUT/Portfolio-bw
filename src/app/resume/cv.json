@@ -1,0 +1,82 @@
+{
+  "roles": [
+    [
+      "Mar 2026 – Aug 2026",
+      "Luminoguru Pvt Ltd",
+      "Associate Software Engineer",
+      "Mohali",
+      "Built React interfaces and Node.js APIs backed by PostgreSQL for school management, patent, tattoo design and e-commerce platforms. Integrated authentication and external services."
+    ],
+    [
+      "Jul 2025 – Feb 2026",
+      "Webguruz Technologies",
+      "MERN Stack Developer · Team Lead",
+      "Mohali",
+      "Translated Figma designs into React Native screens, including right-to-left layouts for Hebrew. Integrated Auth0, Twilio and Google Analytics."
+    ],
+    [
+      "Nov 2024 – Jul 2025",
+      "Anthem Infotech",
+      "Full Stack Developer · Team Lead",
+      "Zirakpur",
+      "Led delivery across React, Next.js, Node.js and PostgreSQL. Connected payment gateways and Azure Blob Storage, and automated builds and deployments with Azure DevOps."
+    ],
+    [
+      "Jan 2024 – Nov 2024",
+      "Tiny Script Soft Tech",
+      "Web Developer · Team Lead",
+      "Ahmedabad",
+      "Built an IELTS platform, a corporate portal and an Android TV app. Managed state with Redux Toolkit and deployed web applications and media storage on Azure."
+    ],
+    [
+      "Jan 2023 – Dec 2023",
+      "Webreate",
+      "Web Developer · Internship and Junior Role",
+      "Dehradun",
+      "Connected React applications to Express APIs. Added JWT authentication, protected routes and lazy loading, and managed navigation and state with React Router and Redux Toolkit."
+    ]
+  ],
+  "skills": [
+    [
+      "Web & mobile",
+      "React, Next.js, React Native, JavaScript, HTML, CSS, Tailwind, Redux Toolkit, Formik, Yup"
+    ],
+    [
+      "API & data",
+      "Node.js, Express, REST, JWT, bcrypt, MongoDB, Mongoose, PostgreSQL, MySQL, SQL Server, Sequelize"
+    ],
+    [
+      "Cloud & delivery",
+      "Azure App Services, Blob Storage, DevOps, GitHub Actions, AWS EC2 and S3, Application Insights"
+    ],
+    [
+      "Integrations",
+      "OpenAI and Gemini APIs, Auth0, Twilio, Firebase, Google Analytics, Stripe, PayPal, PhonePe, Razorpay"
+    ],
+    [
+      "Workflow",
+      "Git, GitHub, Bitbucket, Figma, Postman, Jira, VS Code, Cursor, GitHub Copilot, Claude Code"
+    ]
+  ],
+  "projects": [
+    [
+      "Condominium Portal",
+      "Property listings, owner dashboards and bookings with Azure deployments and media storage.",
+      "condominium-portal"
+    ],
+    [
+      "CartoBike",
+      "A vehicle marketplace for listings and auctions, with tools for professional sellers.",
+      "cartobike"
+    ],
+    [
+      "Afrirentals",
+      "A discovery platform for property, home services, mobility and events across Africa.",
+      "afrirentals"
+    ]
+  ],
+  "education": [
+    ["GLA University", "MCA coursework · Noida", "Jul 2023 – Sep 2025"],
+    ["Jiwaji University", "B.Sc. · Gwalior", "Jul 2015 – Aug 2018"]
+  ]
+}

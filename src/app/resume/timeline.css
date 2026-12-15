@@ -1,0 +1,238 @@
+.cv {
+  padding: 0 7vw 8vw;
+  position: relative;
+  color: #f8f5ff;
+}
+.cvLead,
+.job,
+.skillRow {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: center;
+}
+.cvLead {
+  min-height: 76svh;
+  padding: 5vw 0;
+}
+.cv small {
+  font: 13px/1.6 monospace;
+  color: #79f3e3;
+  letter-spacing: 0.08em;
+}
+.cv h1,
+.cv h2,
+.cv h3 {
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+.ink main .cv h1 {
+  font-size: 7.65vw;
+  margin: 24px 0;
+}
+.cv p {
+  color: #cfcae0;
+  line-height: 1.65;
+  font-size: clamp(16px, 1.25vw, 21px);
+  max-width: 65ch;
+}
+.cvLead p {
+  font-size: clamp(19px, 2vw, 34px);
+}
+.cvActions,
+.cvActions a,
+.cv nav,
+.skillRow > div {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.cvActions {
+  margin-top: 32px;
+}
+.cvActions a {
+  gap: 8px;
+  font-weight: 550;
+}
+.cvActions a:first-child {
+  background: #83f9df;
+  padding: 15px 24px;
+  border-radius: 42px;
+  color: #0e1220;
+}
+.cv a:hover {
+  color: #ff91d1;
+}
+.cvActions a:first-child:hover {
+  background: white;
+  color: #17132b;
+}
+.orrery {
+  position: relative;
+  background: radial-gradient(circle, #5961ac55, transparent 69%);
+  width: 100%;
+  max-width: 620px;
+  justify-self: center;
+}
+.orrery svg {
+  width: 100%;
+  overflow: visible;
+}
+.revolve {
+  animation: spinCV 23s linear infinite;
+}
+.counter {
+  animation: spinCV 14s linear reverse infinite;
+}
+.revolve ellipse {
+  animation: waveCV 7s ease-in-out infinite alternate;
+}
+@keyframes spinCV {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes waveCV {
+  to {
+    ry: 48px;
+    rx: 142px;
+  }
+}
+.cv nav {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #100e20ef;
+  border-block: 1px solid #ffffff28;
+  padding: 20px 0;
+  gap: 5vw;
+}
+.cv section {
+  padding: 90px 0 0;
+  scroll-margin-top: 36px;
+}
+.cv h2 {
+  font-size: clamp(34px, 5vw, 92px);
+  margin-bottom: 48px;
+}
+.cv h3 {
+  font-size: clamp(22px, 2vw, 36px);
+  margin-bottom: 12px;
+}
+.cv strong {
+  display: block;
+  color: #ff9fcd;
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+.job,
+.skillRow {
+  grid-template-columns: 32% 68%;
+  align-items: start;
+  padding: 32px 0;
+}
+.rail {
+  position: relative;
+  padding-left: 36px;
+}
+.rail:before,
+.rail:after {
+  content: "";
+  width: 2px;
+  position: absolute;
+  inset: 0 auto 0 6px;
+  background: #433461;
+}
+.rail:after {
+  background: linear-gradient(#ff76b0, #7ef9e0);
+  transform-origin: top;
+}
+.job {
+  position: relative;
+}
+.job:before {
+  content: "";
+  position: absolute;
+  left: -36px;
+  top: 38px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #91ffee;
+  box-shadow: 0 0 22px #6dfae9;
+  z-index: 2;
+}
+.skillRow {
+  border-top: 1px solid #ffffff32;
+}
+.skillRow > div {
+  gap: 9px;
+}
+.skillRow span {
+  padding: 8px 16px;
+  border-radius: 32px;
+  border: 1px solid #8789c966;
+  background: #30204866;
+  transition: 0.35s;
+}
+.skillRow span:hover {
+  transform: translateY(-5px);
+  background: #443b84;
+}
+@supports (animation-timeline: view()) {
+  .rail:after {
+    animation: fillCV linear both;
+    animation-timeline: view();
+    animation-range: entry 20% exit 80%;
+  }
+}
+@keyframes fillCV {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (max-width: 740px) {
+  .cvLead,
+  .job,
+  .skillRow {
+    display: block;
+  }
+  .cvLead {
+    padding-top: 66px;
+  }
+  .ink main .cv h1 {
+    font-size: 14.5vw;
+  }
+  .cvActions {
+    gap: 15px;
+    font-size: 14px;
+  }
+  .orrery {
+    margin: 40px auto 20px;
+    width: 78%;
+  }
+  .cv nav {
+    font-size: 13px;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .cv h3 {
+    margin-top: 14px;
+  }
+  .cv section {
+    padding-top: 62px;
+  }
+  .cv h2 {
+    margin-bottom: 25px;
+  }
+  .cv small {
+    font-size: 11px;
+  }
+  .cvActions a:first-child {
+    padding: 13px 16px;
+  }
+}
