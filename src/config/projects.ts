@@ -147,7 +147,7 @@ export const portfolioProjects: PortfolioProject[] = [
     period: "2025 – Present",
     url: "https://toolpin.online",
     summary:
-      "First personal SaaS product — 60 browser-local conversion tools for images, PDFs, documents, and text/data with premium UX and no watermarks.",
+      "A collection of 64 utilities for images, PDFs, documents and text. Most processing takes place directly in the browser.",
     description:
       "Toolpin is my first product: a golden-dark conversion workspace for images, PDFs, Word documents, and data utilities. Most tools run entirely in the browser for privacy and speed — convert, compress, resize, merge, format, hash, and more without accounts or watermarks.",
     highlights: [
@@ -162,7 +162,7 @@ export const portfolioProjects: PortfolioProject[] = [
       },
       {
         label: "Scale Signals",
-        items: ["60 tools in one platform", "1.2M+ files processed", "120+ countries served"],
+        items: ["64 utilities", "PDF merging and image compression", "JSON formatting and text tools"],
       },
     ],
     tags: ["Next.js", "SaaS", "Browser APIs", "PDF", "Image Tools", "Product"],
