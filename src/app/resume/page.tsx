@@ -1,4 +1,4 @@
-import Console from "./console";
+import Voyage from "./voyage";
 import data from "./cv.json";
 import { ArrowUpRight } from "lucide-react";
 import "./timeline.css";
@@ -10,8 +10,13 @@ export const metadata = {
 export default function Resume() {
   return (
     <article className="cv">
-      <Console />
-      <div id="transcript"></div>
+      <Voyage />
+      <div id="transcript">
+        <a href="#atlas">↑ Back to the career atlas</a>
+        <a download href="/Neeraj-Singh-Rajput-Resume.pdf">
+          Download PDF ↓
+        </a>
+      </div>
       <nav aria-label="Résumé sections">
         {["Career", "Skills", "Projects", "Education"].map((t) => (
           <a key={t} href={"#" + t.toLowerCase()}>
