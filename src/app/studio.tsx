@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Waves } from "./waves";
+import "./interior.css";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/lib/config/site";
 
@@ -12,6 +14,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
   const c = siteConfig.contact;
   return (
     <div className={"folio ink"}>
+      <Waves route={path} />
       <header className="mast">
         <a className="mark" href="/" aria-label="Neeraj Singh Rajput home">
           <i>✳</i> NSR
@@ -22,6 +25,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
             ["About", "/about"],
             ["Services", "/services"],
             ["Blog", "/blog"],
+            ["Résumé", "/resume"],
           ].map(([name, url]) => (
             <a
               key={url}
@@ -43,7 +47,9 @@ export function Frame({ children }: { children: React.ReactNode }) {
           {open ? "Close" : "Menu"}
         </button>
       </header>
-      <main>{children}</main>
+      <main key={path} className="journey">
+        {children}
+      </main>
       <footer className="end">
         <small>GET IN TOUCH</small>
         <a className="pitch" href="/contact">

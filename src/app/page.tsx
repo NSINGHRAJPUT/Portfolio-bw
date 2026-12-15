@@ -80,7 +80,8 @@ export default function Home() {
             <a href="#work">Work</a>
             <a href="#profile">About</a>
             <a href="/services">Services</a>
-            <a href={c.resume}>Résumé ↗</a>
+            <a href="/blog">Blog</a>
+            <a href="/resume">Résumé ↗</a>
           </nav>
           <a href="/contact" className="outline">
             Let’s talk <ArrowUpRight size={17} />
